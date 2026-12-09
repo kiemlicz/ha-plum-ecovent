@@ -34,3 +34,4 @@ ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR2004", "PLR0915", "PLR0917"]
 python_version = "3.14"
 files = ["custom_components/plum_ecovent/api"]
 strict = true
+follow_imports = "silent"

@@ -1,0 +1,49 @@
+set_parameter:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: plum_ecovent
+    name:
+      required: true
+      example: REKAiringDur
+      selector:
+        select:
+          options:
+            - REKWS1
+            - REKWS4
+            - BYPmodSett
+            - SCHmodSett
+            - REKPartyDur
+            - REKOutDur
+            - REKAiringDur
+            - PRESALUser1SupFlow
+            - PRESALUser1ExhFlow
+            - PRESALUser2SupFlow
+            - PRESALUser2ExhFlow
+            - PRESALUser3SupFlow
+            - PRESALUser3ExhFlow
+            - PRESALUser4SupFlow
+            - PRESALUser4ExhFlow
+            - PRESALPartySupFlow
+            - PRESALPartyExhFlow
+            - PRESALAiringExhFlow
+            - ANSENCO2SetPoint
+            - ANSENCO2Hyst
+            - ANSENFlowSpeed
+            - RTCcurYear
+            - RTCcurMonth
+            - RTCcurDay
+            - RTCcurHour
+            - RTCcurMinute
+    value:
+      required: true
+      example: 5
+      selector:
+        object:
+sync_clock:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: plum_ecovent

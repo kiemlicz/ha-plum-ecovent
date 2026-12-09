@@ -1,0 +1,193 @@
+{
+  "entity": {
+    "sensor": {
+      "supply_fan": {
+        "default": "mdi:fan"
+      },
+      "extract_fan": {
+        "default": "mdi:fan"
+      },
+      "bypass_signal": {
+        "default": "mdi:valve"
+      },
+      "secondary_heater_signal": {
+        "default": "mdi:radiator"
+      },
+      "cooler_signal": {
+        "default": "mdi:snowflake"
+      },
+      "recirculation_signal": {
+        "default": "mdi:sync"
+      },
+      "heat_recovery_efficiency": {
+        "default": "mdi:heat-wave"
+      },
+      "main_mode": {
+        "default": "mdi:hvac",
+        "state": {
+          "off": "mdi:hvac-off",
+          "pause": "mdi:pause-circle-outline"
+        }
+      },
+      "temporary_mode": {
+        "default": "mdi:timer-outline",
+        "state": {
+          "party": "mdi:party-popper",
+          "airing": "mdi:weather-windy",
+          "out": "mdi:home-export-outline",
+          "off": "mdi:timer-off-outline"
+        }
+      },
+      "temporary_mode_time_left": {
+        "default": "mdi:timer-sand"
+      },
+      "heat_exchanger_control": {
+        "default": "mdi:swap-horizontal"
+      },
+      "cooler_type": {
+        "default": "mdi:snowflake"
+      },
+      "supply_flow_preset": {
+        "default": "mdi:weather-windy"
+      },
+      "supply_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "extract_flow_preset": {
+        "default": "mdi:weather-windy"
+      },
+      "extract_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "filter_days_left": {
+        "default": "mdi:air-filter"
+      },
+      "filter_days_used": {
+        "default": "mdi:air-filter"
+      },
+      "exchanger_cleaning_days": {
+        "default": "mdi:spray-bottle"
+      },
+      "ahu_days": {
+        "default": "mdi:calendar-clock"
+      },
+      "service_days": {
+        "default": "mdi:wrench-clock"
+      },
+      "supply_fan_counter": {
+        "default": "mdi:counter"
+      },
+      "extract_fan_counter": {
+        "default": "mdi:counter"
+      },
+      "raw_state": {
+        "default": "mdi:code-brackets"
+      }
+    },
+    "binary_sensor": {
+      "bypass_open": {
+        "default": "mdi:valve-closed",
+        "state": {
+          "on": "mdi:valve-open"
+        }
+      },
+      "preheater": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "on": "mdi:radiator"
+        }
+      },
+      "overpressure": {
+        "default": "mdi:arrow-expand-all"
+      },
+      "air_quality_sensor_used": {
+        "default": "mdi:molecule-co2"
+      },
+      "filter_change_due": {
+        "default": "mdi:air-filter"
+      },
+      "flow_deficit": {
+        "default": "mdi:weather-windy-variant"
+      },
+      "co2_sensor_problem": {
+        "default": "mdi:molecule-co2"
+      }
+    },
+    "select": {
+      "main_mode": {
+        "default": "mdi:hvac"
+      },
+      "heat_exchanger_control": {
+        "default": "mdi:swap-horizontal"
+      }
+    },
+    "button": {
+      "party": {
+        "default": "mdi:party-popper"
+      },
+      "out": {
+        "default": "mdi:home-export-outline"
+      },
+      "airing": {
+        "default": "mdi:weather-windy"
+      },
+      "end_temporary_mode": {
+        "default": "mdi:timer-off-outline"
+      },
+      "sync_clock": {
+        "default": "mdi:clock-check-outline"
+      }
+    },
+    "switch": {
+      "unit": {
+        "default": "mdi:hvac"
+      },
+      "controller_schedule": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "number": {
+      "mode_supply_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "mode_extract_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "party_supply_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "party_extract_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "airing_extract_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "co2_boost_flow": {
+        "default": "mdi:weather-windy"
+      },
+      "party_duration": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "out_duration": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "airing_duration": {
+        "default": "mdi:timer-cog-outline"
+      },
+      "co2_setpoint": {
+        "default": "mdi:molecule-co2"
+      },
+      "co2_hysteresis": {
+        "default": "mdi:molecule-co2"
+      }
+    }
+  },
+  "services": {
+    "set_parameter": {
+      "service": "mdi:tune"
+    },
+    "sync_clock": {
+      "service": "mdi:clock-check-outline"
+    }
+  }
+}

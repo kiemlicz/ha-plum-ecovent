@@ -1,0 +1,386 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz z ecoNET300",
+        "description": "Adres modułu ecoNET300 w sieci lokalnej i login do jego strony. Fabryczne dane logowania są popularne: zmień je w module.",
+        "data": {
+          "host": "Host",
+          "username": "Użytkownik",
+          "password": "Hasło"
+        },
+        "data_description": {
+          "host": "Adres IP lub nazwa modułu ecoNET300, np. 192.0.2.10"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ponowne logowanie",
+        "description": "Moduł {host} odrzucił dane logowania.",
+        "data": {
+          "username": "Użytkownik",
+          "password": "Hasło"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień konfigurację",
+        "description": "Zmień adres lub dane logowania modułu.",
+        "data": {
+          "host": "Host",
+          "username": "Użytkownik",
+          "password": "Hasło"
+        },
+        "data_description": {
+          "host": "Adres IP lub nazwa modułu ecoNET300, np. 192.0.2.10"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z modułem",
+      "invalid_auth": "Nieprawidłowy użytkownik lub hasło",
+      "no_unique_id": "Moduł nie podał identyfikatora",
+      "unknown": "Nieoczekiwany błąd"
+    },
+    "abort": {
+      "already_configured": "Ten moduł jest już skonfigurowany",
+      "reauth_successful": "Ponowne logowanie powiodło się",
+      "reconfigure_successful": "Konfiguracja została zmieniona",
+      "wrong_device": "To jest inny moduł"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje",
+        "description": "Odpytywanie i sterowanie. Odczyt editParams zajmuje sterownikowi ok. 5 s, więc interwał powinien wynosić co najmniej 60 s.",
+        "data": {
+          "fast_interval": "Interwał bieżących wartości",
+          "slow_interval": "Interwał nastaw",
+          "enable_writes": "Pozwól na sterowanie",
+          "daily_clock_sync": "Codzienna synchronizacja zegara",
+          "filter_days_threshold": "Ostrzeżenie o filtrach (dni)",
+          "extra_entities": "Surowe encje diagnostyczne"
+        },
+        "data_description": {
+          "fast_interval": "Odpytywanie regParams, tanie",
+          "slow_interval": "Odpytywanie editParams (przepływy, CO2, liczniki), minimum 60 s",
+          "enable_writes": "Twórz encje sterujące i pozwól usługom zapisywać do sterownika",
+          "daily_clock_sync": "Zapisuj czas lokalny Home Assistanta do sterownika o 03:05",
+          "filter_days_threshold": "Czujnik problemu włącza się poniżej tej liczby dni",
+          "extra_entities": "Surowe słowa stanu do diagnostyki"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "intake_temperature": {
+        "name": "Temperatura czerpni"
+      },
+      "extract_temperature": {
+        "name": "Temperatura wyciągu"
+      },
+      "exhaust_temperature": {
+        "name": "Temperatura wyrzutni"
+      },
+      "supply_temperature": {
+        "name": "Temperatura nawiewu"
+      },
+      "after_exchanger_temperature": {
+        "name": "Temperatura za wymiennikiem"
+      },
+      "ghe_temperature": {
+        "name": "Temperatura GWC"
+      },
+      "temperature_setpoint": {
+        "name": "Zadana temperatura"
+      },
+      "supply_fan": {
+        "name": "Wentylator nawiewu"
+      },
+      "extract_fan": {
+        "name": "Wentylator wyciągu"
+      },
+      "bypass_signal": {
+        "name": "Sterowanie bypassem"
+      },
+      "secondary_heater_signal": {
+        "name": "Sterowanie nagrzewnicą wtórną"
+      },
+      "cooler_signal": {
+        "name": "Sterowanie chłodnicą"
+      },
+      "recirculation_signal": {
+        "name": "Sterowanie recyrkulacją"
+      },
+      "heat_recovery_efficiency": {
+        "name": "Sprawność odzysku ciepła"
+      },
+      "main_mode": {
+        "name": "Tryb główny",
+        "state": {
+          "off": "Wyłączony",
+          "pause": "Pauza",
+          "mode_1": "Tryb 1",
+          "mode_2": "Tryb 2",
+          "mode_3": "Tryb 3",
+          "mode_4": "Tryb 4"
+        }
+      },
+      "temporary_mode": {
+        "name": "Tryb tymczasowy",
+        "state": {
+          "off": "Wyłączony",
+          "out": "Wyjście",
+          "party": "Party",
+          "airing": "Wietrzenie"
+        }
+      },
+      "temporary_mode_time_left": {
+        "name": "Czas do końca trybu tymczasowego"
+      },
+      "heat_exchanger_control": {
+        "name": "Sterowanie wymiennikiem",
+        "state": {
+          "no_recovery": "Bez odzysku",
+          "full_recovery": "Pełny odzysk",
+          "auto_free_cooling": "Automatyka z free-coolingiem",
+          "auto_no_free_cooling": "Automatyka bez free-coolingu"
+        }
+      },
+      "cooler_type": {
+        "name": "Typ chłodnicy",
+        "state": {
+          "off": "Wyłączona",
+          "water": "Chłodnica wodna",
+          "cooling_unit": "Agregat chłodniczy",
+          "heating_cooling_unit": "Agregat grzewczo-chłodzący"
+        }
+      },
+      "supply_flow_preset": {
+        "name": "Zadany przepływ nawiewu"
+      },
+      "supply_flow": {
+        "name": "Przepływ nawiewu"
+      },
+      "extract_flow_preset": {
+        "name": "Zadany przepływ wyciągu"
+      },
+      "extract_flow": {
+        "name": "Przepływ wyciągu"
+      },
+      "supply_pressure": {
+        "name": "Ciśnienie nawiewu"
+      },
+      "extract_pressure": {
+        "name": "Ciśnienie wyciągu"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "humidity": {
+        "name": "Wilgotność"
+      },
+      "filter_days_left": {
+        "name": "Dni do wymiany filtrów"
+      },
+      "filter_days_used": {
+        "name": "Dni używania filtrów"
+      },
+      "exchanger_cleaning_days": {
+        "name": "Dni do czyszczenia wymiennika"
+      },
+      "ahu_days": {
+        "name": "Dni pracy centrali"
+      },
+      "service_days": {
+        "name": "Dni do przeglądu"
+      },
+      "supply_fan_counter": {
+        "name": "Licznik pracy wentylatora nawiewu"
+      },
+      "extract_fan_counter": {
+        "name": "Licznik pracy wentylatora wyciągu"
+      },
+      "raw_state": {
+        "name": "Surowe {name}"
+      }
+    },
+    "binary_sensor": {
+      "bypass_open": {
+        "name": "Bypass"
+      },
+      "preheater": {
+        "name": "Nagrzewnica wstępna"
+      },
+      "overpressure": {
+        "name": "Nadciśnienie"
+      },
+      "air_quality_sensor_used": {
+        "name": "Czujnik jakości powietrza"
+      },
+      "filter_change_due": {
+        "name": "Wymiana filtrów"
+      },
+      "flow_deficit": {
+        "name": "Niedobór przepływu"
+      },
+      "co2_sensor_problem": {
+        "name": "Problem z czujnikiem CO2",
+        "state_attributes": {
+          "reason": {
+            "name": "Powód",
+            "state": {
+              "disabled": "Wyłączony w sterowniku",
+              "unavailable": "Niedostępny",
+              "out_of_range": "Poza zakresem",
+              "stuck": "Zablokowany odczyt"
+            }
+          }
+        }
+      }
+    },
+    "select": {
+      "main_mode": {
+        "name": "Tryb główny",
+        "state": {
+          "off": "Wyłączony",
+          "pause": "Pauza",
+          "mode_1": "Tryb 1",
+          "mode_2": "Tryb 2",
+          "mode_3": "Tryb 3",
+          "mode_4": "Tryb 4"
+        }
+      },
+      "heat_exchanger_control": {
+        "name": "Sterowanie wymiennikiem",
+        "state": {
+          "no_recovery": "Bez odzysku",
+          "full_recovery": "Pełny odzysk",
+          "auto_free_cooling": "Automatyka z free-coolingiem",
+          "auto_no_free_cooling": "Automatyka bez free-coolingu"
+        }
+      }
+    },
+    "button": {
+      "party": {
+        "name": "Party"
+      },
+      "out": {
+        "name": "Wyjście"
+      },
+      "airing": {
+        "name": "Wietrzenie"
+      },
+      "end_temporary_mode": {
+        "name": "Zakończ tryb tymczasowy"
+      },
+      "sync_clock": {
+        "name": "Synchronizuj zegar"
+      }
+    },
+    "switch": {
+      "unit": {
+        "name": "Centrala",
+        "state_attributes": {
+          "last_running_mode": {
+            "name": "Ostatni tryb pracy",
+            "state": {
+              "mode_1": "Tryb 1",
+              "mode_2": "Tryb 2",
+              "mode_3": "Tryb 3",
+              "mode_4": "Tryb 4"
+            }
+          }
+        }
+      },
+      "controller_schedule": {
+        "name": "Harmonogram sterownika"
+      }
+    },
+    "number": {
+      "party_duration": {
+        "name": "Czas trwania party"
+      },
+      "out_duration": {
+        "name": "Czas trwania wyjścia"
+      },
+      "airing_duration": {
+        "name": "Czas wietrzenia"
+      },
+      "mode_supply_flow": {
+        "name": "Tryb {mode} przepływ nawiewu"
+      },
+      "mode_extract_flow": {
+        "name": "Tryb {mode} przepływ wyciągu"
+      },
+      "party_supply_flow": {
+        "name": "Party przepływ nawiewu"
+      },
+      "party_extract_flow": {
+        "name": "Party przepływ wyciągu"
+      },
+      "airing_extract_flow": {
+        "name": "Wietrzenie przepływ wyciągu"
+      },
+      "co2_boost_flow": {
+        "name": "Dodatkowy przepływ przy CO2"
+      },
+      "co2_setpoint": {
+        "name": "Próg CO2"
+      },
+      "co2_hysteresis": {
+        "name": "Histereza CO2"
+      }
+    }
+  },
+  "exceptions": {
+    "writes_disabled": {
+      "message": "Sterowanie jest wyłączone w opcjach integracji, {name} nie zostało zapisane"
+    },
+    "invalid_value": {
+      "message": "Nieprawidłowa wartość {name}: {error}"
+    },
+    "write_failed": {
+      "message": "Zapis {name} nie powiódł się: {error}"
+    },
+    "entry_not_found": {
+      "message": "Wybierz jeden załadowany wpis Plum ecoVENT"
+    }
+  },
+  "issues": {
+    "write_not_applied": {
+      "title": "Sterownik nie przyjął zapisu",
+      "description": "Sterownik nie zachował tych wartości po zapisie: {params}. Sprawdź panel sterownika i log."
+    }
+  },
+  "services": {
+    "set_parameter": {
+      "name": "Ustaw parametr",
+      "description": "Zapisz jeden dozwolony parametr sterownika. Zakresy pochodzą ze sterownika.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Sterownik",
+          "description": "Potrzebne tylko przy więcej niż jednym sterowniku"
+        },
+        "name": {
+          "name": "Parametr",
+          "description": "Nazwa parametru sterownika"
+        },
+        "value": {
+          "name": "Wartość",
+          "description": "Liczba, nazwa opcji dla REKWS1/REKWS4/BYPmodSett (np. mode_2, party, full_recovery), true/false dla SCHmodSett"
+        }
+      }
+    },
+    "sync_clock": {
+      "name": "Synchronizuj zegar",
+      "description": "Zapisz lokalną datę i czas Home Assistanta do sterownika.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Sterownik",
+          "description": "Potrzebne tylko przy więcej niż jednym sterowniku"
+        }
+      }
+    }
+  }
+}

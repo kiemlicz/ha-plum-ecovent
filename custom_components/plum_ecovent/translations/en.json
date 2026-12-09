@@ -1,0 +1,386 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to ecoNET300",
+        "description": "Local address of the ecoNET300 module and its web login. Factory credentials are common: change them on the module.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the ecoNET300 module, e.g. 192.0.2.10"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The module at {host} rejected the credentials.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure",
+        "description": "Change the address or credentials of the module.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the ecoNET300 module, e.g. 192.0.2.10"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the module",
+      "invalid_auth": "Invalid username or password",
+      "no_unique_id": "The module did not report an identifier",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This module is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful",
+      "wrong_device": "This is a different module"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "Polling and control. editParams costs the controller about 5 s per read, so keep its interval at 60 s or more.",
+        "data": {
+          "fast_interval": "Live values interval",
+          "slow_interval": "Settings interval",
+          "enable_writes": "Allow control",
+          "daily_clock_sync": "Sync controller clock daily",
+          "filter_days_threshold": "Filter change warning (days)",
+          "extra_entities": "Raw diagnostic entities"
+        },
+        "data_description": {
+          "fast_interval": "regParams polling, cheap",
+          "slow_interval": "editParams polling (flows, CO2, counters), minimum 60 s",
+          "enable_writes": "Create control entities and allow services to write to the controller",
+          "daily_clock_sync": "Write Home Assistant's local time to the controller at 03:05",
+          "filter_days_threshold": "Problem sensor turns on below this many days",
+          "extra_entities": "Raw state words for troubleshooting"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "intake_temperature": {
+        "name": "Intake temperature"
+      },
+      "extract_temperature": {
+        "name": "Extract temperature"
+      },
+      "exhaust_temperature": {
+        "name": "Exhaust temperature"
+      },
+      "supply_temperature": {
+        "name": "Supply temperature"
+      },
+      "after_exchanger_temperature": {
+        "name": "After exchanger temperature"
+      },
+      "ghe_temperature": {
+        "name": "Ground heat exchanger temperature"
+      },
+      "temperature_setpoint": {
+        "name": "Temperature setpoint"
+      },
+      "supply_fan": {
+        "name": "Supply fan"
+      },
+      "extract_fan": {
+        "name": "Extract fan"
+      },
+      "bypass_signal": {
+        "name": "Bypass signal"
+      },
+      "secondary_heater_signal": {
+        "name": "Secondary heater signal"
+      },
+      "cooler_signal": {
+        "name": "Cooler signal"
+      },
+      "recirculation_signal": {
+        "name": "Recirculation signal"
+      },
+      "heat_recovery_efficiency": {
+        "name": "Heat recovery efficiency"
+      },
+      "main_mode": {
+        "name": "Main mode",
+        "state": {
+          "off": "Off",
+          "pause": "Pause",
+          "mode_1": "Mode 1",
+          "mode_2": "Mode 2",
+          "mode_3": "Mode 3",
+          "mode_4": "Mode 4"
+        }
+      },
+      "temporary_mode": {
+        "name": "Temporary mode",
+        "state": {
+          "off": "Off",
+          "out": "Out",
+          "party": "Party",
+          "airing": "Airing"
+        }
+      },
+      "temporary_mode_time_left": {
+        "name": "Temporary mode time left"
+      },
+      "heat_exchanger_control": {
+        "name": "Heat exchanger control",
+        "state": {
+          "no_recovery": "No recovery",
+          "full_recovery": "Full recovery",
+          "auto_free_cooling": "Auto with free cooling",
+          "auto_no_free_cooling": "Auto without free cooling"
+        }
+      },
+      "cooler_type": {
+        "name": "Cooler type",
+        "state": {
+          "off": "Off",
+          "water": "Water cooler",
+          "cooling_unit": "Cooling unit",
+          "heating_cooling_unit": "Heating/cooling unit"
+        }
+      },
+      "supply_flow_preset": {
+        "name": "Preset supply air flow"
+      },
+      "supply_flow": {
+        "name": "Supply air flow"
+      },
+      "extract_flow_preset": {
+        "name": "Preset extract air flow"
+      },
+      "extract_flow": {
+        "name": "Extract air flow"
+      },
+      "supply_pressure": {
+        "name": "Supply air pressure"
+      },
+      "extract_pressure": {
+        "name": "Extract air pressure"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "filter_days_left": {
+        "name": "Days to filter change"
+      },
+      "filter_days_used": {
+        "name": "Days of filter use"
+      },
+      "exchanger_cleaning_days": {
+        "name": "Days to exchanger cleaning"
+      },
+      "ahu_days": {
+        "name": "Days of operation"
+      },
+      "service_days": {
+        "name": "Days to next service"
+      },
+      "supply_fan_counter": {
+        "name": "Supply fan work counter"
+      },
+      "extract_fan_counter": {
+        "name": "Extract fan work counter"
+      },
+      "raw_state": {
+        "name": "Raw {name}"
+      }
+    },
+    "binary_sensor": {
+      "bypass_open": {
+        "name": "Bypass"
+      },
+      "preheater": {
+        "name": "Preheater"
+      },
+      "overpressure": {
+        "name": "Overpressure"
+      },
+      "air_quality_sensor_used": {
+        "name": "Air quality sensor used"
+      },
+      "filter_change_due": {
+        "name": "Filter change due"
+      },
+      "flow_deficit": {
+        "name": "Air flow deficit"
+      },
+      "co2_sensor_problem": {
+        "name": "CO2 sensor problem",
+        "state_attributes": {
+          "reason": {
+            "name": "Reason",
+            "state": {
+              "disabled": "Disabled in controller",
+              "unavailable": "Unavailable",
+              "out_of_range": "Out of range",
+              "stuck": "Stuck"
+            }
+          }
+        }
+      }
+    },
+    "select": {
+      "main_mode": {
+        "name": "Main mode",
+        "state": {
+          "off": "Off",
+          "pause": "Pause",
+          "mode_1": "Mode 1",
+          "mode_2": "Mode 2",
+          "mode_3": "Mode 3",
+          "mode_4": "Mode 4"
+        }
+      },
+      "heat_exchanger_control": {
+        "name": "Heat exchanger control",
+        "state": {
+          "no_recovery": "No recovery",
+          "full_recovery": "Full recovery",
+          "auto_free_cooling": "Auto with free cooling",
+          "auto_no_free_cooling": "Auto without free cooling"
+        }
+      }
+    },
+    "button": {
+      "party": {
+        "name": "Party"
+      },
+      "out": {
+        "name": "Out"
+      },
+      "airing": {
+        "name": "Airing"
+      },
+      "end_temporary_mode": {
+        "name": "End temporary mode"
+      },
+      "sync_clock": {
+        "name": "Sync clock"
+      }
+    },
+    "switch": {
+      "unit": {
+        "name": "Unit",
+        "state_attributes": {
+          "last_running_mode": {
+            "name": "Last running mode",
+            "state": {
+              "mode_1": "Mode 1",
+              "mode_2": "Mode 2",
+              "mode_3": "Mode 3",
+              "mode_4": "Mode 4"
+            }
+          }
+        }
+      },
+      "controller_schedule": {
+        "name": "Controller schedule"
+      }
+    },
+    "number": {
+      "party_duration": {
+        "name": "Party duration"
+      },
+      "out_duration": {
+        "name": "Out duration"
+      },
+      "airing_duration": {
+        "name": "Airing duration"
+      },
+      "mode_supply_flow": {
+        "name": "Mode {mode} supply air flow"
+      },
+      "mode_extract_flow": {
+        "name": "Mode {mode} extract air flow"
+      },
+      "party_supply_flow": {
+        "name": "Party supply air flow"
+      },
+      "party_extract_flow": {
+        "name": "Party extract air flow"
+      },
+      "airing_extract_flow": {
+        "name": "Airing extract air flow"
+      },
+      "co2_boost_flow": {
+        "name": "CO2 boost air flow"
+      },
+      "co2_setpoint": {
+        "name": "CO2 setpoint"
+      },
+      "co2_hysteresis": {
+        "name": "CO2 hysteresis"
+      }
+    }
+  },
+  "exceptions": {
+    "writes_disabled": {
+      "message": "Control is disabled in the integration options, {name} was not written"
+    },
+    "invalid_value": {
+      "message": "Invalid value for {name}: {error}"
+    },
+    "write_failed": {
+      "message": "Writing {name} failed: {error}"
+    },
+    "entry_not_found": {
+      "message": "Pick one loaded Plum ecoVENT entry"
+    }
+  },
+  "issues": {
+    "write_not_applied": {
+      "title": "Write not applied by the controller",
+      "description": "The controller did not keep these values after a write: {params}. Check the controller panel and the log."
+    }
+  },
+  "services": {
+    "set_parameter": {
+      "name": "Set parameter",
+      "description": "Write one allowlisted controller parameter. Ranges come from the controller.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Controller",
+          "description": "Needed only with more than one controller"
+        },
+        "name": {
+          "name": "Parameter",
+          "description": "Controller parameter name"
+        },
+        "value": {
+          "name": "Value",
+          "description": "Number, option name for REKWS1/REKWS4/BYPmodSett (e.g. mode_2, party, full_recovery), true/false for SCHmodSett"
+        }
+      }
+    },
+    "sync_clock": {
+      "name": "Sync clock",
+      "description": "Write Home Assistant's local date and time to the controller.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Controller",
+          "description": "Needed only with more than one controller"
+        }
+      }
+    }
+  }
+}
