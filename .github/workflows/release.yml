@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions match the tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest=$(jq -r .version custom_components/plum_ecovent/manifest.json)
+          card=$(jq -r .version card/package.json)
+          echo "tag=$tag manifest=$manifest card=$card"
+          test "$tag" = "$manifest" && test "$tag" = "$card"
+          grep -q "const VERSION = \"$tag\"" card/src/plum-ecovent-card.ts
+      - name: Zip the integration
+        run: cd custom_components/plum_ecovent && zip -r "$GITHUB_WORKSPACE/plum_ecovent.zip" . -x "__pycache__/*"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: plum_ecovent.zip
+          generate_release_notes: true
