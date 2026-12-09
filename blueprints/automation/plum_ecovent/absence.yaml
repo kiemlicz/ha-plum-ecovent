@@ -1,0 +1,191 @@
+blueprint:
+  name: Plum ecoVENT - Absence
+  description: >
+    Turns the recuperator off when everyone has been away for a while and back on when the first person returns.
+    While away it pauses the controller schedule (only if it was on) and reverts mode or schedule changes made
+    on the panel. On return, or on Home Assistant start with someone home, it sets the mode for the time of day
+    and resumes the controller schedule only if this automation paused it.
+    Needs two input_boolean helpers that only this automation uses.
+  domain: automation
+  source_url: https://github.com/kiemlicz/ha-plum-ecovent/blob/main/blueprints/automation/plum_ecovent/absence.yaml
+  input:
+    presence:
+      name: Presence
+      description: People, device trackers or binary sensors; home or on means present.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+            - domain: device_tracker
+            - domain: binary_sensor
+    delay:
+      name: Away for
+      default:
+        minutes: 10
+      selector:
+        duration:
+    main_mode:
+      name: Main mode
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: select
+    controller_schedule:
+      name: Controller schedule
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: switch
+    away_helper:
+      name: Absence helper
+      description: input_boolean, on while this automation holds the unit off.
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+    schedule_helper:
+      name: Schedule paused helper
+      description: input_boolean, on while this automation has paused the controller schedule.
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+    night_schedule:
+      name: Night schedule (optional)
+      description: Schedule helper for the mode on return; without it the day mode is used.
+      default: ""
+      selector:
+        entity:
+          filter:
+            domain: schedule
+    night_mode:
+      name: Night mode
+      default: mode_1
+      selector:
+        select:
+          options: [mode_1, mode_2, mode_3, mode_4]
+    day_mode:
+      name: Day mode
+      default: mode_2
+      selector:
+        select:
+          options: [mode_1, mode_2, mode_3, mode_4]
+    guests:
+      name: Guests (optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+
+mode: queued
+max: 10
+
+trigger_variables:
+  presence: !input presence
+
+triggers:
+  - trigger: template
+    id: away
+    value_template: "{{ expand(presence) | selectattr('state', 'in', ['home', 'on']) | list | count == 0 }}"
+    for: !input delay
+  - trigger: template
+    id: back
+    value_template: "{{ expand(presence) | selectattr('state', 'in', ['home', 'on']) | list | count > 0 }}"
+  - trigger: homeassistant
+    id: start
+    event: start
+  - trigger: state
+    id: panel
+    entity_id: !input main_mode
+  - trigger: state
+    id: panel
+    entity_id: !input controller_schedule
+    to: "on"
+
+variables:
+  main_mode: !input main_mode
+  controller_schedule: !input controller_schedule
+  away_helper: !input away_helper
+  schedule_helper: !input schedule_helper
+  night_schedule: !input night_schedule
+  guests: !input guests
+  night_mode: !input night_mode
+  day_mode: !input day_mode
+  someone_home: "{{ expand(presence) | selectattr('state', 'in', ['home', 'on']) | list | count > 0 }}"
+  night: >-
+    {{ night_schedule != '' and is_state(night_schedule, 'on')
+       and not (guests != '' and is_state(guests, 'on')) }}
+  return_mode: "{{ night_mode if night else day_mode }}"
+
+actions:
+  - choose:
+      - alias: Everyone away
+        conditions:
+          - condition: template
+            value_template: "{{ (trigger.id == 'away' or trigger.id == 'start') and not someone_home and is_state(away_helper, 'off') }}"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: !input away_helper
+          - if:
+              - condition: template
+                value_template: "{{ is_state(controller_schedule, 'on') }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: !input schedule_helper
+              - action: switch.turn_off
+                target:
+                  entity_id: !input controller_schedule
+          - action: select.select_option
+            target:
+              entity_id: !input main_mode
+            data:
+              option: "off"
+      - alias: Someone back
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.id in ['back', 'start'] and someone_home and is_state(away_helper, 'on') }}"
+        sequence:
+          - action: select.select_option
+            target:
+              entity_id: !input main_mode
+            data:
+              option: "{{ return_mode }}"
+          - if:
+              - condition: template
+                value_template: "{{ is_state(schedule_helper, 'on') }}"
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: !input controller_schedule
+          - action: input_boolean.turn_off
+            target:
+              entity_id:
+                - !input schedule_helper
+                - !input away_helper
+      - alias: Revert panel changes while away
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'panel' and not someone_home and is_state(away_helper, 'on') }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state(controller_schedule, 'on') }}"
+            then:
+              - action: switch.turn_off
+                target:
+                  entity_id: !input controller_schedule
+          - if:
+              - condition: template
+                value_template: "{{ states(main_mode) not in ['off', 'unavailable', 'unknown'] }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input main_mode
+                data:
+                  option: "off"

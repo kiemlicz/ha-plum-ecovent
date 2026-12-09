@@ -1,0 +1,86 @@
+blueprint:
+  name: Plum ecoVENT - Seasonal heat exchanger control
+  description: >
+    Once a day sets heat exchanger control by month: full recovery in winter months, auto with free cooling in summer
+    months. Months in neither list are left untouched.
+  domain: automation
+  source_url: https://github.com/kiemlicz/ha-plum-ecovent/blob/main/blueprints/automation/plum_ecovent/seasonal_exchanger.yaml
+  input:
+    heat_exchanger_control:
+      name: Heat exchanger control
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: select
+    at:
+      name: Time
+      default: "06:00:00"
+      selector:
+        time:
+    winter_months:
+      name: Winter months
+      default: ["11", "12", "1", "2", "3"]
+      selector:
+        select:
+          multiple: true
+          options: &months
+            - { value: "1", label: January }
+            - { value: "2", label: February }
+            - { value: "3", label: March }
+            - { value: "4", label: April }
+            - { value: "5", label: May }
+            - { value: "6", label: June }
+            - { value: "7", label: July }
+            - { value: "8", label: August }
+            - { value: "9", label: September }
+            - { value: "10", label: October }
+            - { value: "11", label: November }
+            - { value: "12", label: December }
+    summer_months:
+      name: Summer months
+      default: ["5", "6", "7", "8", "9"]
+      selector:
+        select:
+          multiple: true
+          options: *months
+    winter_option:
+      name: Winter setting
+      default: full_recovery
+      selector:
+        select:
+          options: [full_recovery, auto_no_free_cooling, auto_free_cooling, no_recovery]
+    summer_option:
+      name: Summer setting
+      default: auto_free_cooling
+      selector:
+        select:
+          options: [auto_free_cooling, auto_no_free_cooling, no_recovery, full_recovery]
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input at
+
+variables:
+  select_entity: !input heat_exchanger_control
+  winter_months: !input winter_months
+  summer_months: !input summer_months
+  winter_option: !input winter_option
+  summer_option: !input summer_option
+  # month compared as a string inside one template: a variable would be coerced back to int
+  target: >-
+    {% set month = now().month | string %}
+    {{ winter_option if month in winter_months else summer_option if month in summer_months else '' }}
+
+conditions:
+  - condition: template
+    value_template: "{{ target != '' and states(select_entity) != target }}"
+
+actions:
+  - action: select.select_option
+    target:
+      entity_id: !input heat_exchanger_control
+    data:
+      option: "{{ target }}"

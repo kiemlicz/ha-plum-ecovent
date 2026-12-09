@@ -1,0 +1,71 @@
+blueprint:
+  name: Plum ecoVENT - Notifications
+  description: >
+    Notifies when a problem sensor turns on (filters, air flow deficit, CO2 sensor) and, optionally, when CO2 stays high.
+  domain: automation
+  source_url: https://github.com/kiemlicz/ha-plum-ecovent/blob/main/blueprints/automation/plum_ecovent/notifications.yaml
+  input:
+    problems:
+      name: Problem sensors
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: plum_ecovent
+            domain: binary_sensor
+            device_class: problem
+    co2:
+      name: CO2 sensor (optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            domain: sensor
+            device_class: carbon_dioxide
+    co2_high:
+      name: CO2 alert above
+      default: 1200
+      selector:
+        number:
+          min: 400
+          max: 5000
+          step: 50
+          unit_of_measurement: ppm
+    co2_for:
+      name: CO2 alert after
+      default:
+        minutes: 15
+      selector:
+        duration:
+    notify:
+      name: Notification action
+      description: "Runs with the variables title and message, e.g. notify.mobile_app_phone with message: '{{ message }}'."
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+trigger_variables:
+  co2: !input co2
+  co2_high: !input co2_high
+
+triggers:
+  - trigger: state
+    id: problem
+    entity_id: !input problems
+    from: "off"
+    to: "on"
+  - trigger: template
+    id: co2
+    value_template: "{{ co2 != '' and states(co2) | float(0) > co2_high | float }}"
+    for: !input co2_for
+
+variables:
+  title: Recuperator
+  message: >-
+    {% if trigger.id == 'co2' %}CO2 is {{ states(co2) }} ppm
+    {%- else %}{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}
+    {%- set reason = state_attr(trigger.entity_id, 'reason') %}{% if reason %} ({{ reason }}){% endif %}{% endif %}
+
+actions: !input notify

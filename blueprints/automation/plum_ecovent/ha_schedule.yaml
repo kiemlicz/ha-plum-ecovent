@@ -1,0 +1,78 @@
+blueprint:
+  name: Plum ecoVENT - Home Assistant schedule
+  description: >
+    Sets the recuperator main mode from a Home Assistant schedule helper: the schedule's blocks are the night,
+    the rest is the day. A guests toggle uses the day mode at night.
+    Acts only on transitions, so a manual change lasts until the next one. Leaves the unit alone while it is off
+    (for example during absence). Turn the controller schedule off if Home Assistant should own the mode.
+  domain: automation
+  source_url: https://github.com/kiemlicz/ha-plum-ecovent/blob/main/blueprints/automation/plum_ecovent/ha_schedule.yaml
+  input:
+    main_mode:
+      name: Main mode
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: select
+    night_schedule:
+      name: Night schedule
+      description: Schedule helper; its blocks are the night.
+      selector:
+        entity:
+          filter:
+            domain: schedule
+    night_mode:
+      name: Night mode
+      default: mode_1
+      selector:
+        select:
+          options: [mode_1, mode_2, mode_3, mode_4]
+    day_mode:
+      name: Day mode
+      default: mode_2
+      selector:
+        select:
+          options: [mode_1, mode_2, mode_3, mode_4]
+    guests:
+      name: Guests (optional)
+      description: While on, the night uses the day mode.
+      default: ""
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+
+mode: queued
+max_exceeded: silent
+
+trigger_variables:
+  guests: !input guests
+
+triggers:
+  - trigger: state
+    entity_id: !input night_schedule
+    to: ["on", "off"]
+  - trigger: template
+    value_template: "{{ guests != '' and is_state(guests, 'on') }}"
+  - trigger: template
+    value_template: "{{ guests != '' and is_state(guests, 'off') }}"
+
+variables:
+  main_mode: !input main_mode
+  night_schedule: !input night_schedule
+  night_mode: !input night_mode
+  day_mode: !input day_mode
+  night: "{{ is_state(night_schedule, 'on') and not (guests != '' and is_state(guests, 'on')) }}"
+  target: "{{ night_mode if night else day_mode }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ states(main_mode) not in ['off', 'unavailable', 'unknown'] and states(main_mode) != target }}"
+
+actions:
+  - action: select.select_option
+    target:
+      entity_id: !input main_mode
+    data:
+      option: "{{ target }}"

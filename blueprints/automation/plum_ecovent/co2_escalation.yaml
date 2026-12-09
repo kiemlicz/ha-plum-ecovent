@@ -1,0 +1,145 @@
+blueprint:
+  name: Plum ecoVENT - CO2 escalation
+  description: >
+    Starts Party when CO2 stays high and ends it when CO2 is low again, only if this automation started it.
+    Restarts Party when it times out while CO2 is still high. The controller's own CO2 boost is a single fixed step;
+    this adds a stronger one for a full house.
+  domain: automation
+  source_url: https://github.com/kiemlicz/ha-plum-ecovent/blob/main/blueprints/automation/plum_ecovent/co2_escalation.yaml
+  input:
+    co2:
+      name: CO2 sensor
+      selector:
+        entity:
+          filter:
+            domain: sensor
+            device_class: carbon_dioxide
+    temporary_mode:
+      name: Temporary mode sensor
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: sensor
+    party_button:
+      name: Party button
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: button
+    end_button:
+      name: End temporary mode button
+      selector:
+        entity:
+          filter:
+            integration: plum_ecovent
+            domain: button
+    helper:
+      name: Started-by-automation helper
+      description: input_boolean, on while Party was started by this automation.
+      selector:
+        entity:
+          filter:
+            domain: input_boolean
+    high:
+      name: Start above
+      default: 900
+      selector:
+        number:
+          min: 400
+          max: 2000
+          step: 10
+          unit_of_measurement: ppm
+    high_for:
+      name: Start after
+      default:
+        minutes: 15
+      selector:
+        duration:
+    low:
+      name: End below
+      default: 700
+      selector:
+        number:
+          min: 400
+          max: 2000
+          step: 10
+          unit_of_measurement: ppm
+    low_for:
+      name: End after
+      default:
+        minutes: 10
+      selector:
+        duration:
+
+mode: queued
+max: 5
+
+triggers:
+  - trigger: numeric_state
+    id: high
+    entity_id: !input co2
+    above: !input high
+    for: !input high_for
+  - trigger: numeric_state
+    id: low
+    entity_id: !input co2
+    below: !input low
+    for: !input low_for
+  - trigger: state
+    id: party_ended
+    entity_id: !input temporary_mode
+    from: party
+    to: "off"
+
+variables:
+  co2: !input co2
+  temporary_mode: !input temporary_mode
+  helper: !input helper
+  high: !input high
+
+actions:
+  - choose:
+      - alias: CO2 high, nothing temporary running
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'high' and is_state(temporary_mode, 'off') }}"
+        sequence:
+          - action: button.press
+            target:
+              entity_id: !input party_button
+          - action: input_boolean.turn_on
+            target:
+              entity_id: !input helper
+      - alias: CO2 low again, end our Party
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'low' and is_state(helper, 'on') }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state(temporary_mode, 'party') }}"
+            then:
+              - action: button.press
+                target:
+                  entity_id: !input end_button
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input helper
+      - alias: Our Party timed out
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'party_ended' and is_state(helper, 'on') }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ states(co2) | float(0) > high | float }}"
+            then:
+              - action: button.press
+                target:
+                  entity_id: !input party_button
+            else:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: !input helper
