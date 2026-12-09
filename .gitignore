@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+node_modules/
+card/dist/
+.claude/settings.local.json
+CLAUDE.local.md
+# raw device dumps must never be committed; scrub them with tests/scrub_fixtures.py
+raw/

@@ -1,0 +1,222 @@
+{
+ "regProd": 196,
+ "regAllowed": null,
+ "ecosrvPort": "443",
+ "mainSrv": true,
+ "modulePanelSoftVer": "S001.36_1.26",
+ "ecosrvSoftVer": "3.2.3888",
+ "moduleASoftVer": "S003.87",
+ "eth0": "192.0.2.10",
+ "tilesET": [
+  {
+   "edname": "REKWS1",
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": "REKWS4",
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": "REKUser4SetPoint",
+   "type": "tile_temp"
+  },
+  {
+   "edname": "REKUser1SetPoint",
+   "type": "tile_temp"
+  },
+  {
+   "edname": "REKUser2SetPoint",
+   "type": "tile_temp"
+  },
+  {
+   "edname": "REKUser3SetPoint",
+   "type": "tile_temp"
+  },
+  {
+   "edname": "REKPartySetPoint",
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_fan"
+  },
+  {
+   "edname": null,
+   "type": "tile_fan"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_temp"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  },
+  {
+   "edname": null,
+   "type": "tile_text"
+  }
+ ],
+ "etPasswords": {
+  "1": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "2": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "3": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "4": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "encryption": "none",
+ "schemaID": -1,
+ "wlan0": "0.0.0.0",
+ "remoteMenu": false,
+ "regType": 0,
+ "schema": {},
+ "regRefresh": 5,
+ "tiles": null,
+ "protocolType": "gm3_pomp",
+ "controllerID": "ecoVENT",
+ "moduleEcoSTERSoftVer": null,
+ "schedules": {},
+ "econetConfVer": "1.00",
+ "password": "*****",
+ "prodLogo": 196,
+ "fuelConsumptionCalc": false,
+ "regImgID": 0,
+ "settingsVer": 7317,
+ "signal": "",
+ "logFl": 0,
+ "etConfDesc": {
+  "lang": "",
+  "client": "196",
+  "regname": "ecoVENT"
+ },
+ "history": [
+  "REKcurSupFanSpeed",
+  "REKcurExhFanSpeed",
+  "REKcurGHETemp",
+  "REKcurIntTemp",
+  "REKcurExtTemp",
+  "REKcurSupTemp",
+  "REKcurBehExchTemp",
+  "BYPcurControl",
+  "REKcuExhTemp"
+ ],
+ "uid": "TESTUID0000000000000",
+ "routerType": "mr3020-v3",
+ "etNewConfTrans": true,
+ "ecosrvAddr": "example.invalid",
+ "softVer": "3.2.3888",
+ "quality": 0,
+ "moduleCSoftVer": null,
+ "lan": true,
+ "moduleLambdaSoftVer": null,
+ "panelsNames": [],
+ "modulesVers": [
+  [
+   "lbModuleAVerCurr",
+   "S003.87",
+   1
+  ],
+  [
+   "lbPanelVer_100Curr",
+   "S001.36",
+   100
+  ]
+ ],
+ "key": "****",
+ "servicePassword": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+ "ssid": "",
+ "wifi": false,
+ "panelVer": "S001.36_1.26",
+ "alarms": [
+  {
+   "toDate": "2026-10-23 15:00:03",
+   "code": 26,
+   "fromDate": "2026-10-23 12:00:02",
+   "service": false
+  },
+  {
+   "toDate": "2026-10-23 15:00:03",
+   "code": 14,
+   "fromDate": "2026-10-23 12:00:02",
+   "service": false
+  }
+ ],
+ "login": "user",
+ "moduleBSoftVer": null,
+ "etConfVer": "S001.36_1.26"
+}

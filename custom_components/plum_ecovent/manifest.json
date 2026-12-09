@@ -1,0 +1,13 @@
+{
+  "domain": "plum_ecovent",
+  "name": "Plum ecoVENT (ecoNET300)",
+  "codeowners": ["@kiemlicz"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "lovelace"],
+  "documentation": "https://github.com/kiemlicz/ha-plum-ecovent",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/kiemlicz/ha-plum-ecovent/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

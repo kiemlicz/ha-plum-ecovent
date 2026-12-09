@@ -1,0 +1,903 @@
+{
+ "settingsVer": 7317,
+ "editableParamsVer": 16914,
+ "schedulesVer": 0,
+ "remoteMenuVer": {},
+ "curr": {
+  "REKcurSupFanSpeed": 30,
+  "GHEsumOpenTemp": 10,
+  "PHEATmodState": 0,
+  "REKUser2SupFanSpeed": 50,
+  "INDINstate": 4,
+  "REKcurIntTemp": -0.96,
+  "ANSENchoosenSen": 1,
+  "CSPmodState": 1,
+  "ANSENAINsenNum": 7,
+  "REKPartyExhFanSpeed": 90,
+  "inEcoXADC9": 11,
+  "REKcurBehExchTemp": 16.46,
+  "GHEregenTime": 4,
+  "RESRELheater": 255,
+  "SHEATmodState": 1024,
+  "REKPartyDur": 3,
+  "REKcuExhTemp": 4.48,
+  "ADCbinA2": 1321,
+  "inEcoXADC8": 11,
+  "REKWS4": 0,
+  "REKcurExhFanSpeed": 33,
+  "REKcurGHETemp": null,
+  "REKWS1": 3,
+  "BYPcurControl": 0,
+  "REKPartySetPoint": 20,
+  "REKAiringDur": 5,
+  "RESRELcooler": 7,
+  "REKUser3SupFanSpeed": 50,
+  "REKUser4SetPoint": 20,
+  "REKcurSetPoint": 22,
+  "GHEmanStart": 0,
+  "REKUser3ExhFanSpeed": 50,
+  "OUTRELstate": 2819,
+  "GHEwintOpenTemp": 5,
+  "REKUser2SetPoint": 22,
+  "REKUser1SetPoint": 22,
+  "SHEATcurControl": 0,
+  "REKAiringExhFanSpeed": 30,
+  "REKmodSett": 1,
+  "MIXCHcurControl": 0,
+  "BYPmodState": 0,
+  "REKUser3SetPoint": 18,
+  "COOLmodSett": 16,
+  "REKexchType": 1,
+  "REKUser1SupFanSpeed": 50,
+  "REKUser1ExhFanSpeed": 50,
+  "REKcurExtTemp": 21.48,
+  "REKcurSupTemp": 16.46,
+  "COOLcurControl": 0,
+  "GHEmodState": 0,
+  "GHEmodSett": 448,
+  "REKUser2ExhFanSpeed": 50,
+  "GHEmaxOpenTime": 4,
+  "REKmodState": 7,
+  "REKoverprFanSpeedDif": -20
+ },
+ "currUnits": {
+  "REKcurSupFanSpeed": 6,
+  "REKUser2SupFanSpeed": 6,
+  "REKcurIntTemp": 1,
+  "REKPartyExhFanSpeed": 6,
+  "REKcurBehExchTemp": 1,
+  "REKPartyDur": 4,
+  "REKcuExhTemp": 1,
+  "REKcurExhFanSpeed": 6,
+  "REKcurGHETemp": 1,
+  "REKUser3SupFanSpeed": 6,
+  "REKPartySetPoint": 1,
+  "REKAiringDur": 3,
+  "REKUser3ExhFanSpeed": 6,
+  "REKUser2ExhFanSpeed": 6,
+  "REKUser2SetPoint": 1,
+  "REKUser1SetPoint": 1,
+  "SHEATcurControl": 6,
+  "REKAiringExhFanSpeed": 6,
+  "MIXCHcurControl": 6,
+  "REKUser1SupFanSpeed": 6,
+  "REKUser1ExhFanSpeed": 6,
+  "REKcurExtTemp": 1,
+  "REKcurSupTemp": 1,
+  "COOLcurControl": 6,
+  "BYPcurControl": 6,
+  "REKoverprFanSpeedDif": 6
+ },
+ "currNumbers": {
+  "REKcurSupFanSpeed": 30,
+  "GHEsumOpenTemp": 403,
+  "PHEATmodState": 293,
+  "REKUser2SupFanSpeed": 274,
+  "INDINstate": 22,
+  "REKcurIntTemp": 40,
+  "ANSENchoosenSen": 53,
+  "CSPmodState": 188,
+  "ANSENAINsenNum": 54,
+  "REKPartyExhFanSpeed": 260,
+  "inEcoXADC9": 461,
+  "REKcurBehExchTemp": 35,
+  "GHEregenTime": 406,
+  "RESRELheater": 326,
+  "SHEATmodState": 187,
+  "REKPartyDur": 141,
+  "REKcuExhTemp": 37,
+  "ADCbinA2": 10,
+  "inEcoXADC8": 460,
+  "REKWS4": 20,
+  "REKcurExhFanSpeed": 31,
+  "REKcurGHETemp": 39,
+  "REKWS1": 17,
+  "BYPcurControl": 343,
+  "REKPartySetPoint": 261,
+  "REKAiringDur": 143,
+  "RESRELcooler": 325,
+  "REKUser3SupFanSpeed": 275,
+  "REKUser4SetPoint": 459,
+  "REKcurSetPoint": 70,
+  "GHEmanStart": 409,
+  "REKUser3ExhFanSpeed": 278,
+  "OUTRELstate": 21,
+  "GHEwintOpenTemp": 404,
+  "REKUser2SetPoint": 287,
+  "REKUser1SetPoint": 286,
+  "SHEATcurControl": 268,
+  "REKAiringExhFanSpeed": 75,
+  "REKmodSett": 44,
+  "MIXCHcurControl": 192,
+  "BYPmodState": 235,
+  "REKUser3SetPoint": 288,
+  "COOLmodSett": 348,
+  "REKexchType": 466,
+  "REKUser1SupFanSpeed": 273,
+  "REKUser1ExhFanSpeed": 276,
+  "REKcurExtTemp": 36,
+  "REKcurSupTemp": 34,
+  "COOLcurControl": 300,
+  "GHEmodState": 185,
+  "GHEmodSett": 184,
+  "REKUser2ExhFanSpeed": 277,
+  "GHEmaxOpenTime": 405,
+  "REKmodState": 29,
+  "REKoverprFanSpeedDif": 415
+ },
+ "schemaParams": {
+  "schema_P15": [
+   [
+    [
+     "off",
+     0,
+     1
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P14": [
+   [
+    [
+     "4.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P17": [
+   [
+    [
+     "-1.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P16": [
+   [
+    [
+     "-1.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P11": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P10": [
+   [
+    [
+     "16.5",
+     1,
+     0
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P13": [
+   [
+    [
+     "---",
+     1,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P12": [
+   [
+    [
+     "off",
+     0,
+     1
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P19": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P18": [
+   [
+    [
+     "21.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P20": [
+   [
+    [
+     50,
+     21,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P21": [
+   [
+    [
+     100,
+     9,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P22": [
+   [
+    [
+     50,
+     21,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P23": [
+   [
+    [
+     100,
+     9,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P24": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P25": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P26": [
+   [
+    [
+     "off",
+     0,
+     1
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P9": [
+   [
+    [
+     "21.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P8": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P5": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P4": [
+   [
+    [
+     "off",
+     0,
+     1
+    ]
+   ],
+   false,
+   true
+  ],
+  "schema_P7": [
+   [
+    [
+     "22.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P6": [
+   [
+    [
+     "16.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true
+  ],
+  "schema_P1": [
+   [
+    [
+     "33.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P3": [
+   [
+    [
+     "30.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   false
+  ],
+  "schema_P2": [
+   [
+    [
+     "0.0",
+     2,
+     0
+    ]
+   ],
+   false,
+   false
+  ]
+ },
+ "tilesParams": [
+  [
+   [
+    [
+     "2",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   1,
+   5001
+  ],
+  [
+   [
+    [
+     "2",
+     0,
+     1
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "0",
+     0,
+     1
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   1,
+   5003
+  ],
+  [
+   [
+    [
+     "0",
+     0,
+     1
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "21.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "20.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   0,
+   5006
+  ],
+  [
+   [
+    [
+     "22.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   0,
+   5007
+  ],
+  [
+   [
+    [
+     "22.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   0,
+   5008
+  ],
+  [
+   [
+    [
+     "18.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   0,
+   5009
+  ],
+  [
+   [
+    [
+     "20.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   0,
+   5010
+  ],
+  [
+   [
+    [
+     30,
+     2,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     33,
+     2,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "12.8",
+     21,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "12.7",
+     21,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "50.0",
+     21,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "50.0",
+     21,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "101.8",
+     9,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "103.1",
+     9,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "100.0",
+     9,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "100.0",
+     9,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "16.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "-1.0",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "21.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "4.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   true,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "---",
+     1,
+     0
+    ]
+   ],
+   false,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "16.5",
+     1,
+     0
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "1",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "1",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "1",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "1",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   [
+    [
+     "1",
+     0,
+     1
+    ]
+   ],
+   true,
+   false,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}
