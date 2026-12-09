@@ -1,0 +1,1 @@
+Home Assistant custom integration for recuperators with a Plum ecoVENT controller and an ecoNET300 module, such as Frapol units
