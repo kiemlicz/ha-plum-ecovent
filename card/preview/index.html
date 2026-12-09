@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>plum-ecovent-card preview</title>
+    <style>
+      body { font-family: Roboto, sans-serif; margin: 0; padding: 24px; display: flex; gap: 24px; flex-wrap: wrap; }
+      .theme { width: 460px; padding: 16px; border-radius: 12px; }
+      .light { background: #fafafa; --primary-text-color: #212121; --secondary-text-color: #727272; --card-background-color: #fff;
+        --secondary-background-color: #f2f2f2; --divider-color: rgba(0,0,0,.12); --primary-color: #03a9f4; --accent-color: #ff9800; color: #212121; }
+      .dark { background: #111; --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --card-background-color: #1c1c1c;
+        --secondary-background-color: #282828; --divider-color: rgba(225,225,225,.12); --primary-color: #03a9f4; --accent-color: #ff9800; color: #e1e1e1; }
+      ha-card { display: block; background: var(--card-background-color); border-radius: 12px; border: 1px solid var(--divider-color); }
+      ha-icon { display: inline-block; width: 16px; }
+    </style>
+  </head>
+  <body>
+    <!-- Mock of the HA frontend: run `python3 -m http.server` in the repo root and open /card/preview/ -->
+    <div class="theme light"><plum-ecovent-card id="a"></plum-ecovent-card></div>
+    <div class="theme dark"><plum-ecovent-card id="b"></plum-ecovent-card></div>
+    <div class="theme light"><plum-ecovent-card id="c"></plum-ecovent-card></div>
+    <script type="module">
+      customElements.define("ha-card", class extends HTMLElement {});
+      customElements.define("ha-icon", class extends HTMLElement {});
+      await import("../../custom_components/plum_ecovent/www/plum-ecovent-card.js");
+
+      const LABELS = { mode_1: "Mode 1", mode_2: "Mode 2", mode_3: "Mode 3", off: "Off", pause: "Pause", party: "Party",
+        full_recovery: "Full recovery", auto_free_cooling: "Auto with free cooling" };
+      const values = {
+        "sensor.vent_intake_temperature": ["intake_temperature", "-0.96"],
+        "sensor.vent_supply_temperature": ["supply_temperature", "16.46"],
+        "sensor.vent_extract_temperature": ["extract_temperature", "21.48"],
+        "sensor.vent_exhaust_temperature": ["exhaust_temperature", "4.48"],
+        "sensor.vent_supply_fan": ["supply_fan", "30"],
+        "sensor.vent_extract_fan": ["extract_fan", "33"],
+        "sensor.vent_supply_flow": ["supply_flow", "101.8"],
+        "sensor.vent_supply_flow_preset": ["supply_flow_preset", "100"],
+        "sensor.vent_extract_flow": ["extract_flow", "104.6"],
+        "sensor.vent_extract_flow_preset": ["extract_flow_preset", "100"],
+        "sensor.vent_supply_pressure": ["supply_pressure", "12.8"],
+        "sensor.vent_extract_pressure": ["extract_pressure", "13.0"],
+        "sensor.vent_co2": ["co2", "874.8"],
+        "sensor.vent_efficiency": ["heat_recovery_efficiency", "77.6"],
+        "sensor.vent_main_mode": ["main_mode", "mode_1"],
+        "sensor.vent_temporary_mode": ["temporary_mode", "off"],
+        "sensor.vent_time_left": ["temporary_mode_time_left", "unknown"],
+        "sensor.vent_hx": ["heat_exchanger_control", "full_recovery"],
+        "sensor.vent_filter_days": ["filter_days_left", "44"],
+        "binary_sensor.vent_bypass": ["bypass_open", "off"],
+        "binary_sensor.vent_preheater": ["preheater", "off"],
+        "binary_sensor.vent_filter": ["filter_change_due", "off"],
+        "binary_sensor.vent_flow": ["flow_deficit", "off"],
+        "binary_sensor.vent_co2_problem": ["co2_sensor_problem", "off"],
+        "select.vent_main_mode": ["main_mode", "mode_1"],
+        "button.vent_party": ["party", "unknown"],
+        "button.vent_airing": ["airing", "unknown"],
+        "button.vent_out": ["out", "unknown"],
+        "button.vent_end": ["end_temporary_mode", "unknown"],
+      };
+      function makeHass(overrides = {}, language = "en") {
+        const states = {}, entities = {};
+        for (const [id, [key, state]] of Object.entries(values)) {
+          entities[id] = { entity_id: id, device_id: "dev", platform: "plum_ecovent", translation_key: key };
+          states[id] = { entity_id: id, state: overrides[id] ?? state, attributes: {} };
+        }
+        states["select.vent_main_mode"].attributes.options = ["off", "pause", "mode_1", "mode_2", "mode_3"];
+        return {
+          states, entities, devices: { dev: { id: "dev", name: "ecoVENT" } }, language,
+          callService: async (...a) => console.log("callService", ...a),
+          formatEntityState: (s, st) => {
+            const v = st ?? s.state;
+            if (s.entity_id.includes("time_left")) return `${v} h`;
+            return LABELS[v] ?? v;
+          },
+        };
+      }
+      const cards = [
+        ["a", {}, { show_controls: true }, "en"],
+        ["b", {}, { show_controls: true }, "en"],
+        ["c", { "binary_sensor.vent_bypass": "on", "binary_sensor.vent_preheater": "on", "sensor.vent_co2": "1240",
+                "sensor.vent_temporary_mode": "party", "sensor.vent_time_left": "2", "sensor.vent_filter_days": "5",
+                "binary_sensor.vent_filter": "on", "sensor.vent_supply_flow": "290", "sensor.vent_supply_flow_preset": "375",
+                "sensor.vent_extract_flow": "372", "sensor.vent_extract_flow_preset": "375", "sensor.vent_hx": "auto_free_cooling" },
+         { compact: true, title: "Rekuperator" }, "pl"],
+      ];
+      for (const [id, overrides, config, lang] of cards) {
+        const el = document.getElementById(id);
+        el.setConfig({ type: "custom:plum-ecovent-card", ...config });
+        el.hass = makeHass(overrides, lang);
+      }
+    </script>
+  </body>
+</html>
