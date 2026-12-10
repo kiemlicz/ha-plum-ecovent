@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.0.1 (2026-12-10)
 
-First release.
+Initial release.
 
 - Local ecoNET300 API client: `regParams` / `editParams` / `sysParams` reads, validated writes (allowlist, runtime ranges, bit merge, no-op skip, spacing, read-back).
 - Config flow with re-authentication, reconfigure and options (poll intervals, request timeouts, control on/off, daily clock sync, filter warning, raw diagnostics).
