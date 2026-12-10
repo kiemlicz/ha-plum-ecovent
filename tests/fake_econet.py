@@ -6,6 +6,10 @@ import asyncio
 import base64
 import copy
 import json
+import math
+import random
+import time
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +41,9 @@ class FakeEcoNet:
         self.write_result = "OK"
         self.ignore_writes = False
         self.server: TestServer | None = None
+        self._base = copy.deepcopy((self.reg, self.edit))
+        self.simulate_every = 0.0  # seconds; 0 = static (tests)
+        self.simulating = False
 
     # state helpers
     def _index(self, name: str) -> str | None:
@@ -99,21 +106,60 @@ class FakeEcoNet:
             return web.Response(text=body, content_type="text/html")
         return web.json_response({"error": "not implemented"})
 
+    # dev/ only: drift live values around the fixtures so history looks like a running unit
+    SIMULATED_REG = ("REKcurIntTemp", "REKcurExtTemp", "REKcurSupTemp", "REKcuExhTemp")
+    SIMULATED_INFO = (82, 84, 45, 46)  # actual flows, pressures
+
+    def simulate_step(self, rng: random.Random, now: float) -> None:
+        """One step: mean-reverting noise; CO2 follows a 1 h occupancy-like cycle."""
+        base_reg, base_edit = self._base
+        for name in self.SIMULATED_REG:
+            base, value = base_reg["curr"][name], self.reg["curr"][name]
+            self.reg["curr"][name] = round(value + 0.3 * (base - value) + rng.gauss(0, 0.1), 2)
+        for info_id in self.SIMULATED_INFO:
+            base = float(base_edit["informationParams"][str(info_id)][1][0][0])
+            value = float(self.edit["informationParams"][str(info_id)][1][0][0])
+            self.set_info(info_id, f"{value + 0.3 * (base - value) + rng.gauss(0, base * 0.01):.1f}")
+        co2 = float(self.edit["informationParams"]["152"][1][0][0])
+        target = 800 + 350 * math.sin(2 * math.pi * now / 3600)
+        self.set_info(152, f"{co2 + 0.2 * (target - co2) + rng.gauss(0, 10):.1f}")
+
+    async def _simulate(self, app: web.Application) -> AsyncIterator[None]:
+        async def loop() -> None:
+            rng = random.Random()
+            while True:
+                await asyncio.sleep(self.simulate_every)
+                if self.simulating:
+                    self.simulate_step(rng, time.time())
+
+        task = asyncio.create_task(loop())
+        yield
+        task.cancel()
+
     # manual control, used by dev/: change what the "controller" reports
     async def handle_control(self, request: web.Request) -> web.Response:
         query = request.query
+        if "simulate" in query:
+            self.simulating = query["simulate"] not in ("0", "false")
         if "name" in query:
             self.set(query["name"], json.loads(query["value"]))
         elif "info" in query:
             self.set_info(int(query["info"]), json.loads(query["value"]))
         return web.json_response(
-            {"curr": self.reg["curr"], "data": {i["name"]: i["value"] for i in self.edit["data"].values()}}
+            {
+                "simulating": self.simulating,
+                "curr": self.reg["curr"],
+                "data": {i["name"]: i["value"] for i in self.edit["data"].values()},
+                "info": {k: v[1][0][0] for k, v in self.edit["informationParams"].items()},
+            }
         )
 
     def app(self) -> web.Application:
         app = web.Application()
         app.router.add_get("/econet/{path}", self.handle)
         app.router.add_get("/fake", self.handle_control)
+        if self.simulate_every:
+            app.cleanup_ctx.append(self._simulate)
         return app
 
     async def start(self) -> None:
@@ -136,8 +182,11 @@ def main() -> None:
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--unit", default="onyx")
+    parser.add_argument("--simulate", type=float, default=10, help="seconds between value drifts, 0 = static")
     args = parser.parse_args()
-    web.run_app(FakeEcoNet(args.unit).app(), host=args.host, port=args.port)
+    fake = FakeEcoNet(args.unit)
+    fake.simulate_every, fake.simulating = args.simulate, args.simulate > 0
+    web.run_app(fake.app(), host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

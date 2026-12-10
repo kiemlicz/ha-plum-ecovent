@@ -45,18 +45,25 @@ docker compose -f dev/compose.yaml up -d    # only start the containers
 
 ## Driving the fake module
 
-The fake applies writes like the controller would, and its values can be changed from the host:
+The fake applies writes like the controller would.
+In this environment it also drifts its values every 10 s so history looks like a running unit:
+CO2 follows a one-hour cycle between roughly 450 and 1150 ppm, temperatures, actual flows and pressures wobble around the fixture values.
+Home Assistant shows the drift at its own pace: live values every 30 s, CO2, flows and pressures every 120 s.
+
+Values can also be set from the host. The drift pulls them back, so pause it first when a value has to stay put
+(for example to trip the *CO2 sensor problem* "stuck" check, or to hold CO2 above a blueprint threshold):
 
 ```bash
 curl -s http://127.0.0.1:18080/fake | jq .curr.REKWS1                     # current values
 curl -s "http://127.0.0.1:18080/fake?info=152&value=1250"                 # CO2 1250 ppm (information param 152)
 curl -s "http://127.0.0.1:18080/fake?name=REKcurIntTemp&value=-8.5"       # outdoor temperature
 curl -s "http://127.0.0.1:18080/fake?info=62&value=3"                     # 3 days to filter change
+curl -s "http://127.0.0.1:18080/fake?simulate=0"                          # pause the drift (simulate=1 resumes)
 ```
 
 `name=` sets a named value (`regParams` `curr`, or an `editParams` setting); `info=` sets an information parameter; `value` is JSON.
 Home Assistant picks changes up at the next poll (30 s live values, 120 s settings), or use *Reload* on the integration.
-Restarting the `econet` container resets it to the fixtures.
+Restarting the `econet` container resets it to the fixtures. `e2e.py check` pauses the drift while it runs.
 
 ## Working on the code
 

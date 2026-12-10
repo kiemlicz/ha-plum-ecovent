@@ -183,6 +183,16 @@ def is_fake(token: str, intake: str) -> bool:
 
 
 def run_checks(token: str) -> None:
+    # the fake drifts its values; hold them still so the marker check is deterministic
+    simulating = fake_state()["simulating"]
+    ok("GET", f"{FAKE}/fake?simulate=0")
+    try:
+        _run_checks(token)
+    finally:
+        ok("GET", f"{FAKE}/fake?simulate={int(simulating)}")
+
+
+def _run_checks(token: str) -> None:
     results: list[tuple[str, bool, str]] = []
 
     def check(name: str, passed: bool, detail: str = "") -> None:
