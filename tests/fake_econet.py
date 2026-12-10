@@ -99,9 +99,25 @@ class FakeEcoNet:
             return web.Response(text=body, content_type="text/html")
         return web.json_response({"error": "not implemented"})
 
-    async def start(self) -> None:
+    # manual control, used by dev/: change what the "controller" reports
+    async def handle_control(self, request: web.Request) -> web.Response:
+        query = request.query
+        if "name" in query:
+            self.set(query["name"], json.loads(query["value"]))
+        elif "info" in query:
+            self.set_info(int(query["info"]), json.loads(query["value"]))
+        return web.json_response(
+            {"curr": self.reg["curr"], "data": {i["name"]: i["value"] for i in self.edit["data"].values()}}
+        )
+
+    def app(self) -> web.Application:
         app = web.Application()
         app.router.add_get("/econet/{path}", self.handle)
+        app.router.add_get("/fake", self.handle_control)
+        return app
+
+    async def start(self) -> None:
+        app = self.app()
         self.server = TestServer(app, host="127.0.0.1")
         await self.server.start_server()
 
@@ -111,3 +127,18 @@ class FakeEcoNet:
 
     def snapshot(self) -> dict[str, Any]:
         return copy.deepcopy({"reg": self.reg, "edit": self.edit, "sys": self.sys})
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Fake ecoNET300 module serving the scrubbed fixtures")
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--unit", default="onyx")
+    args = parser.parse_args()
+    web.run_app(FakeEcoNet(args.unit).app(), host=args.host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()

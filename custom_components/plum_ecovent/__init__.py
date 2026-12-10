@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 
@@ -13,7 +14,6 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.loader import async_get_integration
 
 from .api import EcoNetAuthError, EcoNetClient, EcoNetError
 from .const import (
@@ -57,8 +57,13 @@ async def _register_card(hass: HomeAssistant) -> None:
         # frontend is an after_dependency: import only when it is loaded
         from homeassistant.components.frontend import add_extra_js_url  # noqa: PLC0415
 
-        version = (await async_get_integration(hass, DOMAIN)).version
-        add_extra_js_url(hass, f"{CARD_URL}?v={version}")
+        # content hash: browsers refetch whenever the bundle changes, even within one version
+        digest = await hass.async_add_executor_job(_file_digest, CARD_FILE)
+        add_extra_js_url(hass, f"{CARD_URL}?v={digest}")
+
+
+def _file_digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -> bool:

@@ -187,6 +187,8 @@ uv run ruff check . && uv run mypy
 cd card && npm ci && npm run check   # typecheck, unit tests, build into custom_components/plum_ecovent/www
 ```
 
+For manual testing, `python3 dev/e2e.py up` starts a local Home Assistant in Docker with this integration against a fake ecoNET300 module;
+see [`dev/README.md`](dev/README.md).
 `card/preview/` renders the built card with a mock Home Assistant: run `python3 -m http.server` in the repository root and open `/card/preview/`.
 
 Test fixtures are real controller dumps scrubbed by `tests/scrub_fixtures.py`, which replaces identifiers, serials and network fields

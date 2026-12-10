@@ -1,0 +1,37 @@
+# YAML-mode dashboard: also checks that the card loads without a Lovelace resource.
+views:
+  - title: Unit
+    type: sections
+    sections:
+      - cards:
+          - type: custom:plum-ecovent-card
+            show_controls: true
+          - type: custom:plum-ecovent-card
+            title: Compact
+            compact: true
+      - cards:
+          - type: entities
+            title: Controls
+            entities:
+              - select.ecovent_main_mode
+              - select.ecovent_heat_exchanger_control
+              - switch.ecovent_unit
+              - switch.ecovent_controller_schedule
+              - number.ecovent_party_duration
+              - number.ecovent_airing_duration
+              - number.ecovent_co2_setpoint
+          - type: entities
+            title: Problems
+            entities:
+              - binary_sensor.ecovent_filter_change_due
+              - binary_sensor.ecovent_air_flow_deficit
+              - binary_sensor.ecovent_co2_sensor_problem
+          - type: entities
+            title: Blueprint helpers
+            entities:
+              - input_boolean.someone_home
+              - input_boolean.guests
+              - schedule.night
+              - input_boolean.absence_hold
+              - input_boolean.absence_schedule
+              - input_boolean.co2_party

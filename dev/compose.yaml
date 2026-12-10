@@ -1,0 +1,34 @@
+# Local Home Assistant with this integration and a fake ecoNET300 module, for manual testing.
+# Start with: python3 dev/e2e.py up   (see dev/README.md)
+name: plum-ecovent-dev
+
+x-image: &image ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+
+services:
+  econet:
+    image: *image
+    working_dir: /repo
+    entrypoint: ["python3", "-m", "tests.fake_econet", "--port", "8080"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ../tests:/repo/tests:ro
+    ports:
+      - "127.0.0.1:${ECONET_PORT:-18080}:8080"
+
+  homeassistant:
+    image: *image
+    depends_on: [econet]
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - config:/config
+      - ./configuration.yaml:/config/configuration.yaml:ro
+      - ./dashboard.yaml:/config/dashboard.yaml:ro
+      - ../custom_components/plum_ecovent:/config/custom_components/plum_ecovent:ro
+      - ../blueprints/automation/plum_ecovent:/config/blueprints/automation/plum_ecovent:ro
+    ports:
+      - "127.0.0.1:${HA_PORT:-8123}:8123"
+
+volumes:
+  config:

@@ -1,0 +1,46 @@
+# Dev instance only. Helpers here feed the blueprints' inputs.
+default_config:
+
+logger:
+  default: info
+  logs:
+    custom_components.plum_ecovent: debug
+
+input_boolean:
+  someone_home:
+    name: Someone home
+    initial: true
+  absence_hold:
+    name: Absence - unit held off
+  absence_schedule:
+    name: Absence - controller schedule paused
+  guests:
+    name: Guests
+  co2_party:
+    name: CO2 escalation - Party started
+
+template:
+  - binary_sensor:
+      - name: Presence
+        device_class: presence
+        state: "{{ is_state('input_boolean.someone_home', 'on') }}"
+
+schedule:
+  night:
+    name: Night
+    monday: &night [{from: "00:00:00", to: "06:30:00"}, {from: "22:30:00", to: "23:59:59"}]
+    tuesday: *night
+    wednesday: *night
+    thursday: *night
+    friday: *night
+    saturday: *night
+    sunday: *night
+
+lovelace:
+  dashboards:
+    plum-dev:
+      mode: yaml
+      filename: dashboard.yaml
+      title: Plum ecoVENT
+      icon: mdi:hvac
+      show_in_sidebar: true

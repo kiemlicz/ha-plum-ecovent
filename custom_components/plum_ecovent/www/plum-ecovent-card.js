@@ -712,9 +712,7 @@ var we = "0.1.0", Te = /* @__PURE__ */ new Set([
 	getGridOptions() {
 		return {
 			columns: 12,
-			min_columns: 6,
-			rows: this._config?.compact ? 5 : 7,
-			min_rows: 4
+			min_columns: 6
 		};
 	}
 	willUpdate(e) {

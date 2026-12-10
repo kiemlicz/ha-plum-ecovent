@@ -45,8 +45,9 @@ export class PlumEcoventCard extends LitElement {
     return this._config?.compact ? 5 : 7;
   }
 
+  // no rows: sections view sizes the card to its content (controls make it taller)
   getGridOptions(): Record<string, number> {
-    return { columns: 12, min_columns: 6, rows: this._config?.compact ? 5 : 7, min_rows: 4 };
+    return { columns: 12, min_columns: 6 };
   }
 
   protected willUpdate(changed: PropertyValues): void {
