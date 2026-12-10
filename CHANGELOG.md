@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2 (2026-12-10)
+
+First published release (v0.0.1 was tagged but never released). No functional changes.
+
+- CI: gitleaks scans the full history; the release workflow can also be started by hand for an existing tag.
+
 ## 0.0.1 (2026-12-10)
 
 Initial release.

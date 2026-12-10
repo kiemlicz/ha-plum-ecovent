@@ -1,6 +1,6 @@
 {
   "name": "plum-ecovent-card",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Lovelace card for the Plum ecoVENT (ecoNET300) Home Assistant integration",
   "license": "MIT",
