@@ -67,8 +67,26 @@
           "daily_clock_sync": "Write Home Assistant's local time to the controller at 03:05",
           "filter_days_threshold": "Problem sensor turns on below this many days",
           "extra_entities": "Raw state words for troubleshooting"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Request timeouts. A read still running when the next poll is due is skipped, so each timeout must be shorter than its interval.",
+            "data": {
+              "reg_timeout": "Live values timeout",
+              "edit_timeout": "Settings timeout"
+            },
+            "data_description": {
+              "reg_timeout": "regParams, sysParams and writes",
+              "edit_timeout": "editParams usually answers in about 5 s, longer while the controller is busy"
+            }
+          }
         }
       }
+    },
+    "error": {
+      "reg_timeout_too_long": "The live values timeout must be shorter than the live values interval",
+      "edit_timeout_too_long": "The settings timeout must be shorter than the settings interval"
     }
   },
   "entity": {

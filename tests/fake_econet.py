@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import copy
 import json
@@ -31,6 +32,7 @@ class FakeEcoNet:
         self.requests: list[tuple[str, dict[str, str]]] = []
         self.writes: list[tuple[str, str]] = []
         self.offline = False
+        self.delay: dict[str, float] = {}  # path -> seconds before answering
         self.status: int | None = None
         self.write_result = "OK"
         self.ignore_writes = False
@@ -71,6 +73,8 @@ class FakeEcoNet:
     async def handle(self, request: web.Request) -> web.Response:
         path = request.match_info["path"]
         self.requests.append((path, dict(request.query)))
+        if path in self.delay:
+            await asyncio.sleep(self.delay[path])
         if self.offline:
             raise web.HTTPServiceUnavailable
         if self.status is not None:

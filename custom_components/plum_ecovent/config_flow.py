@@ -10,6 +10,7 @@ import probatio as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -24,17 +25,24 @@ from homeassistant.helpers.selector import (
 from .api import EcoNetAuthError, EcoNetClient, EcoNetError, SysParams
 from .const import (
     CONF_CLOCK_SYNC,
+    CONF_EDIT_TIMEOUT,
     CONF_ENABLE_WRITES,
     CONF_EXTRA_ENTITIES,
     CONF_FAST_INTERVAL,
     CONF_FILTER_DAYS,
+    CONF_REG_TIMEOUT,
     CONF_SLOW_INTERVAL,
+    DEFAULT_EDIT_TIMEOUT,
     DEFAULT_FAST_INTERVAL,
     DEFAULT_FILTER_DAYS,
+    DEFAULT_REG_TIMEOUT,
     DEFAULT_SLOW_INTERVAL,
     DOMAIN,
+    EDIT_TIMEOUT_RANGE,
     MIN_FAST_INTERVAL,
     MIN_SLOW_INTERVAL,
+    REG_TIMEOUT_RANGE,
+    SECTION_ADVANCED,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -133,16 +141,38 @@ class PlumEcoventOptionsFlow(OptionsFlow):
     """Polling, writes and extras."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        options = self.config_entry.options
+            # stored flat: the section only groups the form
+            options = {k: v for k, v in user_input.items() if k != SECTION_ADVANCED} | user_input.get(
+                SECTION_ADVANCED, {}
+            )
+            if options[CONF_REG_TIMEOUT] >= options[CONF_FAST_INTERVAL]:
+                errors["base"] = "reg_timeout_too_long"
+            elif options[CONF_EDIT_TIMEOUT] >= options[CONF_SLOW_INTERVAL]:
+                errors["base"] = "edit_timeout_too_long"
+            else:
+                return self.async_create_entry(data=options)
+        else:
+            options = dict(self.config_entry.options)
 
-        def seconds(minimum: int) -> NumberSelector:
+        def seconds(minimum: int, maximum: int = 3600) -> NumberSelector:
             return NumberSelector(
                 NumberSelectorConfig(
-                    min=minimum, max=3600, step=1, unit_of_measurement="s", mode=NumberSelectorMode.BOX
+                    min=minimum, max=maximum, step=1, unit_of_measurement="s", mode=NumberSelectorMode.BOX
                 )
             )
+
+        advanced = vol.Schema(
+            {
+                vol.Required(CONF_REG_TIMEOUT, default=options.get(CONF_REG_TIMEOUT, DEFAULT_REG_TIMEOUT)): seconds(
+                    *REG_TIMEOUT_RANGE
+                ),
+                vol.Required(CONF_EDIT_TIMEOUT, default=options.get(CONF_EDIT_TIMEOUT, DEFAULT_EDIT_TIMEOUT)): seconds(
+                    *EDIT_TIMEOUT_RANGE
+                ),
+            }
+        )
 
         schema = vol.Schema(
             {
@@ -160,6 +190,7 @@ class PlumEcoventOptionsFlow(OptionsFlow):
                     NumberSelectorConfig(min=0, max=90, step=1, unit_of_measurement="d", mode=NumberSelectorMode.BOX)
                 ),
                 vol.Required(CONF_EXTRA_ENTITIES, default=options.get(CONF_EXTRA_ENTITIES, False)): BooleanSelector(),
+                vol.Required(SECTION_ADVANCED): section(advanced, {"collapsed": not errors}),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

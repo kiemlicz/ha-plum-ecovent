@@ -16,7 +16,15 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .api import EcoNetAuthError, EcoNetClient, EcoNetError
-from .const import CARD_URL, CONF_CLOCK_SYNC, DOMAIN
+from .const import (
+    CARD_URL,
+    CONF_CLOCK_SYNC,
+    CONF_EDIT_TIMEOUT,
+    CONF_REG_TIMEOUT,
+    DEFAULT_EDIT_TIMEOUT,
+    DEFAULT_REG_TIMEOUT,
+    DOMAIN,
+)
 from .coordinator import PlumEcoventConfigEntry, async_sync_clock, build_runtime
 from .services import async_register_services
 
@@ -55,7 +63,12 @@ async def _register_card(hass: HomeAssistant) -> None:
 
 async def async_setup_entry(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -> bool:
     client = EcoNetClient(
-        async_get_clientsession(hass), entry.data[CONF_HOST], entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD]
+        async_get_clientsession(hass),
+        entry.data[CONF_HOST],
+        entry.data[CONF_USERNAME],
+        entry.data[CONF_PASSWORD],
+        reg_timeout=float(entry.options.get(CONF_REG_TIMEOUT, DEFAULT_REG_TIMEOUT)),
+        edit_timeout=float(entry.options.get(CONF_EDIT_TIMEOUT, DEFAULT_EDIT_TIMEOUT)),
     )
     try:
         sys_params = await client.fetch_sys_params()

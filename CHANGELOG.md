@@ -5,7 +5,7 @@
 First release.
 
 - Local ecoNET300 API client: `regParams` / `editParams` / `sysParams` reads, validated writes (allowlist, runtime ranges, bit merge, no-op skip, spacing, read-back).
-- Config flow with re-authentication, reconfigure and options (poll intervals, control on/off, daily clock sync, filter warning, raw diagnostics).
+- Config flow with re-authentication, reconfigure and options (poll intervals, request timeouts, control on/off, daily clock sync, filter warning, raw diagnostics).
 - Sensors, binary and problem sensors, selects, switches, buttons and numbers, created only for hardware the unit reports.
 - `set_parameter` and `sync_clock` services; redacted diagnostics; English and Polish.
 - `plum-ecovent-card` dashboard card bundled with the integration.

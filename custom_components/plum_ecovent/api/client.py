@@ -23,8 +23,19 @@ def normalize_host(host: str) -> str:
 class EcoNetClient:
     """Reads and writes ecoNET300 parameters. No retries: callers decide."""
 
-    def __init__(self, session: aiohttp.ClientSession, host: str, username: str, password: str) -> None:
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        username: str,
+        password: str,
+        *,
+        reg_timeout: float = REG_TIMEOUT,
+        edit_timeout: float = EDIT_TIMEOUT,
+    ) -> None:
         self._session = session
+        self.reg_timeout = reg_timeout
+        self.edit_timeout = edit_timeout
         self._base = normalize_host(host)
         token = base64.b64encode(f"{username}:{password}".encode()).decode()
         self._headers = {"Authorization": f"Basic {token}"}
@@ -53,25 +64,25 @@ class EcoNetClient:
         return data
 
     async def fetch_reg_params(self) -> RegParams:
-        data = await self._get("regParams", REG_TIMEOUT)
+        data = await self._get("regParams", self.reg_timeout)
         try:
             return RegParams.from_json(data)
         except ValueError as err:
             raise EcoNetConnectionError(str(err)) from err
 
     async def fetch_edit_params(self) -> EditParams:
-        data = await self._get("editParams", EDIT_TIMEOUT)
+        data = await self._get("editParams", self.edit_timeout)
         try:
             return EditParams.from_json(data)
         except ValueError as err:
             raise EcoNetConnectionError(str(err)) from err
 
     async def fetch_sys_params(self) -> SysParams:
-        return SysParams.from_json(await self._get("sysParams", REG_TIMEOUT))
+        return SysParams.from_json(await self._get("sysParams", self.reg_timeout))
 
     async def write(self, name: str, value: int) -> dict[str, Any]:
         """Raw write; use ParameterWriter for validated writes."""
-        data = await self._get("newParam", REG_TIMEOUT, params={"newParamName": name, "newParamValue": str(value)})
+        data = await self._get("newParam", self.reg_timeout, params={"newParamName": name, "newParamValue": str(value)})
         if data.get("result") != "OK":
             raise EcoNetWriteError(f"{name}={value} rejected: {data}")
         return data

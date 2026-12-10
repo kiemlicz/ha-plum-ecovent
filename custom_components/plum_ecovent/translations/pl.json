@@ -67,8 +67,26 @@
           "daily_clock_sync": "Zapisuj czas lokalny Home Assistanta do sterownika o 03:05",
           "filter_days_threshold": "Czujnik problemu włącza się poniżej tej liczby dni",
           "extra_entities": "Surowe słowa stanu do diagnostyki"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Zaawansowane",
+            "description": "Limity czasu zapytań. Odczyt, który trwa jeszcze w chwili następnego odpytania, jest pomijany, więc każdy limit musi być krótszy od swojego interwału.",
+            "data": {
+              "reg_timeout": "Limit czasu wartości bieżących",
+              "edit_timeout": "Limit czasu ustawień"
+            },
+            "data_description": {
+              "reg_timeout": "regParams, sysParams i zapisy",
+              "edit_timeout": "editParams zwykle odpowiada w około 5 s, dłużej gdy sterownik jest zajęty"
+            }
+          }
         }
       }
+    },
+    "error": {
+      "reg_timeout_too_long": "Limit czasu wartości bieżących musi być krótszy od ich interwału",
+      "edit_timeout_too_long": "Limit czasu ustawień musi być krótszy od interwału ustawień"
     }
   },
   "entity": {

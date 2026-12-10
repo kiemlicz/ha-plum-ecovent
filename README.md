@@ -46,6 +46,8 @@ The module's identifier becomes the unique id, so a changed IP address only need
 | Sync controller clock daily | off | Writes Home Assistant's local time to the controller at 03:05 (the controller has no DST). |
 | Filter change warning | 7 days | Threshold of the *Filter change due* problem sensor. |
 | Raw diagnostic entities | off | Raw state words (`REKmodState`, `REKmodSett`, ...) for troubleshooting. |
+| *Advanced:* live values timeout | 10 s (3-30 s) | Request timeout for `regParams`, `sysParams` and writes; must be shorter than the live values interval. |
+| *Advanced:* settings timeout | 30 s (10-120 s) | Request timeout for `editParams`; raise it if settings entities go unavailable while live values don't. Must be shorter than the settings interval. |
 
 ## Entities
 

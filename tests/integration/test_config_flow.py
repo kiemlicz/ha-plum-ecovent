@@ -109,14 +109,51 @@ async def test_options(hass: HomeAssistant, fake_econet: FakeEcoNet) -> None:
             "daily_clock_sync": False,
             "filter_days_threshold": 10,
             "extra_entities": False,
+            "advanced": {"reg_timeout": 5, "edit_timeout": 60},
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["reg_timeout"] == 5
+    assert "advanced" not in entry.options
     await hass.async_block_till_done()
     assert entry.runtime_data.edit.update_interval.total_seconds() == 300
     assert entry.runtime_data.reg.update_interval.total_seconds() == 15
+    assert (entry.runtime_data.client.reg_timeout, entry.runtime_data.client.edit_timeout) == (5, 60)
     assert (
         hass.states.get("select.ecovent_main_mode") is None
         or hass.states.get("select.ecovent_main_mode").state == "unavailable"
     )
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_options_defaults_and_timeout_errors(hass: HomeAssistant, fake_econet: FakeEcoNet) -> None:
+    entry = make_entry(fake_econet)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (entry.runtime_data.client.reg_timeout, entry.runtime_data.client.edit_timeout) == (10, 30)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    advanced = result["data_schema"].schema["advanced"]
+    assert advanced.options == {"collapsed": True}
+    assert {str(k): k.default() for k in advanced.schema.schema} == {"reg_timeout": 10, "edit_timeout": 30}
+
+    base = {
+        "fast_interval": 30,
+        "slow_interval": 120,
+        "enable_writes": True,
+        "daily_clock_sync": False,
+        "filter_days_threshold": 7,
+        "extra_entities": False,
+    }
+    for advanced_input, error in (
+        ({"reg_timeout": 30, "edit_timeout": 30}, "reg_timeout_too_long"),
+        ({"reg_timeout": 10, "edit_timeout": 120}, "edit_timeout_too_long"),
+    ):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {**base, "advanced": advanced_input}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {"base": error}
+        assert result["data_schema"].schema["advanced"].options == {"collapsed": False}
     await hass.config_entries.async_unload(entry.entry_id)

@@ -13,7 +13,7 @@ from custom_components.plum_ecovent.api import (
 )
 from custom_components.plum_ecovent.api.client import normalize_host
 
-from ..fake_econet import USERNAME, FakeEcoNet
+from ..fake_econet import PASSWORD, USERNAME, FakeEcoNet
 
 
 async def test_reads(client: EcoNetClient, fake_econet: FakeEcoNet) -> None:
@@ -91,3 +91,19 @@ async def test_invalid_json(session: aiohttp.ClientSession, fake_econet: FakeEco
 )
 def test_normalize_host(host: str, expected: str) -> None:
     assert normalize_host(host) == expected
+
+
+async def test_timeouts_per_endpoint(session: aiohttp.ClientSession, fake_econet: FakeEcoNet) -> None:
+    client = EcoNetClient(session, fake_econet.host, USERNAME, PASSWORD, reg_timeout=0.2, edit_timeout=1.0)
+    fake_econet.delay = {"editParams": 0.5, "regParams": 0.5}
+    await client.fetch_edit_params()  # within the settings timeout
+    with pytest.raises(EcoNetConnectionError, match="regParams: TimeoutError"):
+        await client.fetch_reg_params()
+    with pytest.raises(EcoNetConnectionError, match="newParam: TimeoutError"):
+        fake_econet.delay = {"newParam": 0.5}
+        await client.write("REKAiringDur", 6)
+
+
+def test_default_timeouts(session: aiohttp.ClientSession) -> None:
+    client = EcoNetClient(session, "h", "u", "p")
+    assert (client.reg_timeout, client.edit_timeout) == (10.0, 30.0)
