@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.5 (2026-12-29)
 
 - Fix: *CO2 sensor problem* no longer fires when the ecoNET300 module restarts and briefly answers without values.
   *Air quality sensor used* and *Overpressure enabled* are unknown then, instead of off.

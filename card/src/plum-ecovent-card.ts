@@ -5,7 +5,7 @@ import "./editor";
 import { t, type Key } from "./i18n";
 import type { CardConfig, Entities, Hass, Role } from "./types";
 
-const VERSION = "0.0.4";
+const VERSION = "0.0.5";
 const RUNNING_OFF = new Set(["off", "pause", "unavailable", "unknown"]);
 const PROBLEMS: [Role, Key][] = [
   ["filter_problem", "problem_filter"],

@@ -673,7 +673,7 @@ var Se = [
 };
 customElements.get("plum-ecovent-card-editor") || customElements.define("plum-ecovent-card-editor", Ce);
 // src/plum-ecovent-card.ts
-var we = "0.0.4", Te = /* @__PURE__ */ new Set([
+var we = "0.0.5", Te = /* @__PURE__ */ new Set([
 	"off",
 	"pause",
 	"unavailable",
