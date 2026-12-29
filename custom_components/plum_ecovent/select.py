@@ -48,9 +48,12 @@ class PlumSelect(PlumEcoventEntity, SelectEntity):
     def options(self) -> list[str]:
         if self.entity_description.param != "REKWS1":
             return list(self.entity_description.options or [])
+        # Pause: the controller leaves it by itself within seconds, Out is the timed stop
+        hidden = {MainMode.PAUSE}
         # Mode 4 only once its flows are configured
-        mode_4 = bool(self.edit.value("PRESALUser4SupFlow") or self.edit.value("PRESALUser4ExhFlow"))
-        return [m.value for m in MainMode if m is not MainMode.MODE_4 or mode_4 or self.current_option == m]
+        if not (self.edit.value("PRESALUser4SupFlow") or self.edit.value("PRESALUser4ExhFlow")):
+            hidden.add(MainMode.MODE_4)
+        return [m.value for m in MainMode if m not in hidden or self.current_option == m]
 
     @property
     def current_option(self) -> str | None:

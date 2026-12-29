@@ -73,7 +73,7 @@ It is overstated while the preheater runs, because the preheater warms the intak
 
 | Entity | What it does |
 |---|---|
-| Select *Main mode* | Off / Pause / Mode 1-3, Mode 4 once its air flows are configured |
+| Select *Main mode* | Off / Mode 1-3, Mode 4 once its air flows are configured. Pause is only displayed: the controller leaves it by itself within seconds, so use *Out* for a timed stop |
 | Select *Heat exchanger control* | No recovery / Full recovery / Auto with free cooling / Auto without free cooling |
 | Switch *Unit* | Off → main mode Off; on → the last running mode (remembered across restarts) |
 | Switch *Controller schedule* | The controller's weekly schedule; while on, it owns the main mode |

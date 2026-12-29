@@ -22,6 +22,23 @@ async def flush_verify(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
 
 
+async def test_pause_shown_but_not_selectable(hass: HomeAssistant, entry, fake_econet: FakeEcoNet) -> None:
+    entity = "select.ecovent_main_mode"
+    assert hass.states.get(entity).attributes["options"] == ["off", "mode_1", "mode_2", "mode_3"]
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": entity, "option": "pause"}, blocking=True
+        )
+    assert fake_econet.writes == []
+
+    # the controller may still report it
+    fake_econet.set("REKWS1", 6)
+    await entry.runtime_data.reg.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "pause"
+    assert hass.states.get("sensor.ecovent_main_mode").state == "pause"
+
+
 async def test_select_main_mode(hass: HomeAssistant, entry, fake_econet: FakeEcoNet) -> None:
     await hass.services.async_call(
         "select", "select_option", {"entity_id": "select.ecovent_main_mode", "option": "mode_2"}, blocking=True

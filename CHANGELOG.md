@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- *Pause* can no longer be selected as the main mode: the controller leaves it by itself within seconds, which raised a false "write not applied" issue.
+  It is still displayed when the controller reports it. Use *Out* for a timed stop.
+
 ## 0.0.3 (2026-12-29)
 
 - Fix: *CO2 sensor problem* no longer reports a stuck reading while the unit is off or paused.
