@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.6 (2026-12-29)
 
 - New diagnostic sensor *Clock offset*: minutes the controller clock is ahead of Home Assistant.
 - Clock sync is read back; a repair issue says when it had no effect and goes away once the clock is right.
