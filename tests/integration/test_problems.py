@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -71,6 +72,27 @@ async def test_co2_problem_reasons(hass: HomeAssistant, entry, fake_econet: Fake
     await entry.runtime_data.reg.async_refresh()
     await refresh_edit(hass, entry, freezer, 2)
     assert hass.states.get(entity).attributes["reason"] == "disabled"
+
+
+@pytest.mark.parametrize("idle_mode", [0, 6])  # OFF, Pause
+async def test_co2_not_stuck_while_not_running(
+    hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer, idle_mode: int
+) -> None:
+    entity = "binary_sensor.ecovent_co2_sensor_problem"
+    fake_econet.set("REKWS1", idle_mode)
+    await entry.runtime_data.reg.async_refresh()
+    await refresh_edit(hass, entry, freezer, 2)
+    await refresh_edit(hass, entry, freezer, 150)  # the reading freezes without air flow
+    assert hass.states.get(entity).state == "off"
+
+    # running again: a full hour before "stuck"
+    fake_econet.set("REKWS1", 4)
+    await entry.runtime_data.reg.async_refresh()
+    await refresh_edit(hass, entry, freezer, 50)
+    assert hass.states.get(entity).state == "off"
+    await refresh_edit(hass, entry, freezer, 11)
+    state = hass.states.get(entity)
+    assert (state.state, state.attributes["reason"]) == ("on", "stuck")
 
 
 async def test_temporary_time_left(hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer) -> None:

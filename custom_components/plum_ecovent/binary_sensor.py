@@ -132,6 +132,11 @@ class FilterChangeDue(PlumBinarySensor):
         return None if days is None else days < threshold
 
 
+def is_idle(reg: RegParams) -> bool:
+    raw = reg.number("REKWS1")
+    return decode("REKWS1", None if raw is None else int(raw)) in (MainMode.OFF, MainMode.PAUSE)
+
+
 class FlowDeficit(PlumBinarySensor):
     """Actual flow below 85 % of preset for an hour, outside OFF/Pause."""
 
@@ -166,7 +171,7 @@ class FlowDeficit(PlumBinarySensor):
 
 
 class Co2SensorProblem(PlumBinarySensor):
-    """CO2 unavailable, stuck for an hour, out of range, or disabled in the controller."""
+    """CO2 unavailable, stuck for an hour of running, out of range, or disabled in the controller."""
 
     _reason: str | None = None
     _last_value: float | None = None
@@ -192,7 +197,8 @@ class Co2SensorProblem(PlumBinarySensor):
             self._reason = "unavailable" if now - self._unavailable_since >= CO2_UNAVAILABLE_FOR else None
             return
         self._unavailable_since = None
-        if value != self._last_value:
+        # without air flow the reading freezes, so the clock starts when the unit runs
+        if value != self._last_value or is_idle(self.reg):
             self._last_value, self._changed_at = value, now
         low, high = CO2_VALID_RANGE
         if not low <= value <= high:

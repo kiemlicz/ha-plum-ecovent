@@ -67,7 +67,7 @@ It is overstated while the preheater runs, because the preheater warms the intak
 
 - *Filter change due:* fewer days left than the threshold in the options.
 - *Air flow deficit:* actual flow below 85 % of the preset for an hour, outside Off / Pause. Often caused by clogged filters, but see frost protection below.
-- *CO2 sensor problem:* unavailable for 15 min, unchanged for an hour, outside 300-2000 ppm, or disabled in the controller (attribute `reason`).
+- *CO2 sensor problem:* unavailable for 15 min, unchanged for an hour while the unit runs (not in Off / Pause), outside 300-2000 ppm, or disabled in the controller (attribute `reason`).
 
 **Controls** (with *Allow control* on):
 
