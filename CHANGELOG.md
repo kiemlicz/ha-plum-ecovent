@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix: *CO2 sensor problem* no longer fires when the ecoNET300 module restarts and briefly answers without values.
+  *Air quality sensor used* and *Overpressure enabled* are unknown then, instead of off.
+
 ## 0.0.4 (2026-12-29)
 
 - *Pause* can no longer be selected as the main mode: the controller leaves it by itself within seconds, which raised a false "write not applied" issue.

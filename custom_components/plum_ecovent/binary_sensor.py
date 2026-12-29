@@ -73,13 +73,15 @@ BINARY_SENSORS: tuple[PlumBinaryDescription, ...] = (
     PlumBinaryDescription(
         key="overpressure",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on=lambda reg, _e: bool(int(reg.number("REKmodSett") or 0) & REKMODSETT_OVERPRESSURE),
+        is_on=lambda reg, _e: (
+            None if (raw := reg.number("REKmodSett")) is None else bool(int(raw) & REKMODSETT_OVERPRESSURE)
+        ),
         supported=reg_present("REKmodSett"),
     ),
     PlumBinaryDescription(
         key="air_quality_sensor_used",
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on=lambda reg, _e: bool(reg.number("ANSENchoosenSen")),
+        is_on=lambda reg, _e: None if (raw := reg.number("ANSENchoosenSen")) is None else bool(raw),
         supported=reg_present("ANSENchoosenSen"),
     ),
     PlumBinaryDescription(
@@ -189,7 +191,10 @@ class Co2SensorProblem(PlumBinarySensor):
     def _evaluate(self) -> None:
         now = dt_util.utcnow()
         value = self.edit.info_value(INFO_AIR_QUALITY) if self.coordinator.last_update_success else None
-        if not co2_configured(self.reg, self.edit):
+        # a restarting module answers without values: no reading yet, not "disabled"
+        if self.reg.number("ANSENchoosenSen") is None:
+            value = None
+        elif not co2_configured(self.reg, self.edit):
             self._reason = "disabled"
             return
         if value is None:

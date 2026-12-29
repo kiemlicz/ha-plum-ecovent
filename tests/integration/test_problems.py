@@ -95,6 +95,33 @@ async def test_co2_not_stuck_while_not_running(
     assert (state.state, state.attributes["reason"]) == ("on", "stuck")
 
 
+async def test_module_restart_is_not_a_co2_problem(
+    hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer
+) -> None:
+    """A restarting module answers regParams without values for a while."""
+    entity = "binary_sensor.ecovent_co2_sensor_problem"
+    names = ("ANSENchoosenSen", "REKmodSett", "REKWS1")
+    before = {name: fake_econet.reg["curr"][name] for name in names}
+    for name in names:
+        fake_econet.set(name, None)
+    await entry.runtime_data.reg.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "off"
+    assert hass.states.get("binary_sensor.ecovent_air_quality_sensor_used").state == "unknown"
+    assert hass.states.get("binary_sensor.ecovent_overpressure").state == "unknown"
+
+    # still without values: a real problem after 15 min
+    await refresh_edit(hass, entry, freezer, 16)
+    state = hass.states.get(entity)
+    assert (state.state, state.attributes["reason"]) == ("on", "unavailable")
+
+    for name, value in before.items():
+        fake_econet.set(name, value)
+    await entry.runtime_data.reg.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "off"
+
+
 async def test_temporary_time_left(hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer) -> None:
     entity = "sensor.ecovent_temporary_mode_time_left"
     assert hass.states.get(entity).state == "unknown"
