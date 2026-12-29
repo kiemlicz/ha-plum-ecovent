@@ -219,6 +219,9 @@
       "extract_fan_counter": {
         "name": "Extract fan work counter"
       },
+      "clock_offset": {
+        "name": "Clock offset"
+      },
       "raw_state": {
         "name": "Raw {name}"
       }
@@ -366,6 +369,10 @@
     }
   },
   "issues": {
+    "clock_not_synced": {
+      "title": "Clock sync had no effect",
+      "description": "The controller clock is still {offset} min off after a sync. Set the time on the controller panel. This notice goes away when the clock is right."
+    },
     "write_not_applied": {
       "title": "Write not applied by the controller",
       "description": "The controller did not keep these values after a write: {params}. Check the controller panel and the log."

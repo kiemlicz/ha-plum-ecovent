@@ -80,6 +80,9 @@
       "extract_fan_counter": {
         "default": "mdi:counter"
       },
+      "clock_offset": {
+        "default": "mdi:clock-alert-outline"
+      },
       "raw_state": {
         "default": "mdi:code-brackets"
       }

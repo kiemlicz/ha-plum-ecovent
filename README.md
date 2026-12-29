@@ -58,7 +58,7 @@ no after-exchanger temperature without that sensor, CO2 or humidity depending on
 temperature setpoint; supply / extract fan %; preset and current supply / extract air flow (m³/h); supply / extract pressure (Pa);
 CO2 (or humidity); bypass, cooler, secondary heater and recirculation signals (if fitted); main mode; temporary mode and its time left;
 heat exchanger control; cooler type; days to filter change, days of filter use, days to exchanger cleaning, days of operation, days to next service;
-fan work counters; **heat recovery efficiency**.
+fan work counters; clock offset (minutes the controller clock is ahead); **heat recovery efficiency**.
 
 Heat recovery efficiency is `(supply − intake) / (extract − intake)`, reported only when extract and intake differ by more than 3 K.
 It is overstated while the preheater runs, because the preheater warms the intake air after the intake sensor.
@@ -140,7 +140,8 @@ while the controller schedule is on, it switches the mode at its own times.
   so actual supply is about half the preset and the house runs at underpressure. The air flow deficit sensor may turn on in long frosts.
 - **Controller schedule.** While it is on it owns the main mode: a change from outside lasts until its next switch.
 - **Controller clock.** It has no DST and on some units it drifts or gets reset, so scheduled switches happen at the wrong time.
-  Enable the daily clock sync or call `plum_ecovent.sync_clock`.
+  The *Clock offset* sensor shows by how much. Enable the daily clock sync or call `plum_ecovent.sync_clock`;
+  if a repair issue says the sync had no effect, set the time on the controller panel.
 - **Humidity on CO2 setups.** When the air quality input is a 0-10 V CO2 sensor, the controller's "humidity" is a rescaled copy of CO2; this integration does not expose it then.
 
 ### Preheater runtime

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import probatio
 import pytest
@@ -12,6 +12,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
+from custom_components.plum_ecovent.api.const import CLOCK_PARAMS
 from custom_components.plum_ecovent.const import DOMAIN, VERIFY_DELAY
 
 from ..fake_econet import FakeEcoNet
@@ -114,6 +115,62 @@ async def test_sync_clock_button(hass: HomeAssistant, entry, fake_econet: FakeEc
     await hass.services.async_call("button", "press", {"entity_id": "button.ecovent_sync_clock"}, blocking=True)
     names = [n for n, _ in fake_econet.writes]
     assert names[-2:] == ["RTCcurHour", "RTCcurMinute"]
+
+
+def set_controller_clock(fake_econet: FakeEcoNet, value: datetime) -> None:
+    for name, part in zip(CLOCK_PARAMS, (value.year, value.month, value.day, value.hour, value.minute), strict=True):
+        fake_econet.set(name, part)
+
+
+async def test_clock_offset(hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer) -> None:
+    entity = "sensor.ecovent_clock_offset"
+    set_controller_clock(fake_econet, dt_util.now() + timedelta(minutes=76))
+    await entry.runtime_data.edit.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "76"
+
+    # measured when read: live value updates in between must not shift it
+    freezer.tick(timedelta(seconds=100))
+    await entry.runtime_data.reg.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "76"
+
+    set_controller_clock(fake_econet, dt_util.now() - timedelta(days=1))
+    await entry.runtime_data.edit.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "-1440"
+
+    fake_econet.set("RTCcurHour", None)
+    await entry.runtime_data.edit.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(entity).state == "unknown"
+
+
+async def test_sync_clock_applied(hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer) -> None:
+    await hass.services.async_call("button", "press", {"entity_id": "button.ecovent_sync_clock"}, blocking=True)
+    await flush_verify(hass)
+    assert hass.states.get("sensor.ecovent_clock_offset").state == "0"
+    assert not ir.async_get(hass).issues
+
+
+async def test_sync_clock_without_effect(
+    hass: HomeAssistant, entry, fake_econet: FakeEcoNet, freezer, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_econet.ignore_writes = True
+    set_controller_clock(fake_econet, dt_util.now() + timedelta(minutes=76))
+    await hass.services.async_call("button", "press", {"entity_id": "button.ecovent_sync_clock"}, blocking=True)
+    await flush_verify(hass)
+    issue_id = f"clock_not_synced_{entry.entry_id}"
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.translation_placeholders == {"offset": "76"}
+    assert "Clock sync had no effect" in caplog.text
+
+    # set on the panel: the issue goes away by itself
+    set_controller_clock(fake_econet, dt_util.now())
+    await entry.runtime_data.edit.async_refresh()
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
 
 
 async def test_unit_switch_remembers_mode(hass: HomeAssistant, entry, fake_econet: FakeEcoNet) -> None:

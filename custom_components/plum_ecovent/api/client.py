@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 import aiohttp
@@ -73,7 +75,7 @@ class EcoNetClient:
     async def fetch_edit_params(self) -> EditParams:
         data = await self._get("editParams", self.edit_timeout)
         try:
-            return EditParams.from_json(data)
+            return dataclasses.replace(EditParams.from_json(data), fetched_at=datetime.now(UTC))
         except ValueError as err:
             raise EcoNetConnectionError(str(err)) from err
 

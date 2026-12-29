@@ -52,7 +52,7 @@ from .api.const import (
     TemporaryMode,
 )
 from .const import CONF_EXTRA_ENTITIES, EFFICIENCY_MIN_DELTA
-from .coordinator import PlumEcoventConfigEntry
+from .coordinator import PlumEcoventConfigEntry, clock_offset
 from .entity import (
     PlumEcoventEntity,
     PlumEntityDescription,
@@ -308,6 +308,16 @@ SENSORS: tuple[PlumSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value=info_value(INFO_EXTRACT_FAN_COUNTER),
         supported=info_applicable(INFO_EXTRACT_FAN_COUNTER),
+    ),
+    PlumSensorDescription(
+        key="clock_offset",
+        source="edit",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda _r, edit: clock_offset(edit),
+        supported=lambda _r, edit: edit.clock() is not None,
     ),
     *(
         raw_word(name)

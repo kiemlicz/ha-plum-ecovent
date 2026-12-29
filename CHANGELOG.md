@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New diagnostic sensor *Clock offset*: minutes the controller clock is ahead of Home Assistant.
+- Clock sync is read back; a repair issue says when it had no effect and goes away once the clock is right.
+
 ## 0.0.5 (2026-12-29)
 
 - Fix: *CO2 sensor problem* no longer fires when the ecoNET300 module restarts and briefly answers without values.

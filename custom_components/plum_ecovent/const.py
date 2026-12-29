@@ -29,6 +29,7 @@ DEFAULT_EDIT_TIMEOUT: Final = 30  # editParams takes ~5 s on the controller
 EDIT_TIMEOUT_RANGE: Final = (10, 120)
 
 VERIFY_DELAY: Final = 10.0  # seconds after the last write before reading back
+CLOCK_TOLERANCE: Final = 2  # minutes
 FLOW_DEFICIT_RATIO: Final = 0.85
 FLOW_DEFICIT_FOR: Final = timedelta(hours=1)
 CO2_STUCK_FOR: Final = timedelta(hours=1)

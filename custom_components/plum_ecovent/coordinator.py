@@ -30,6 +30,7 @@ from .api import (
 )
 from .api.const import CHOICE_PARAMS, DECODE
 from .const import (
+    CLOCK_TOLERANCE,
     CONF_ENABLE_WRITES,
     CONF_FAST_INTERVAL,
     CONF_SLOW_INTERVAL,
@@ -94,6 +95,7 @@ class PlumEcoventData:
     edit: EditCoordinator
     writes_enabled: bool
     pending: dict[str, Any] = field(default_factory=dict)
+    verify_clock: bool = False
     cancel_verify: CALLBACK_TYPE | None = None
 
 
@@ -149,14 +151,55 @@ async def async_sync_clock(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -
             translation_domain=DOMAIN, translation_key="writes_disabled", translation_placeholders={"name": "RTC"}
         )
     try:
-        results = await data.writer.sync_clock(dt_util.now(), data.edit.data)
+        await data.writer.sync_clock(dt_util.now(), data.edit.data)
     except EcoNetValidationError as err:
         raise ServiceValidationError(str(err)) from err
     except EcoNetError as err:
         raise HomeAssistantError(f"Clock sync failed: {err}") from err
-    for result in results:
-        if result.written:
-            apply_locally(data, result.name, result.new)
+    data.verify_clock = True
+    _restart_verify(hass, entry)
+
+
+def clock_offset(edit: EditParams) -> int | None:
+    """Minutes the controller clock was ahead of local time when it was read."""
+    clock = edit.clock()
+    if clock is None or edit.fetched_at is None:
+        return None
+    local = dt_util.as_local(edit.fetched_at).replace(tzinfo=None, second=0, microsecond=0)
+    return round((clock - local).total_seconds() / 60)
+
+
+def _clock_ok(edit: EditParams) -> bool:
+    offset = clock_offset(edit)
+    return offset is not None and abs(offset) <= CLOCK_TOLERANCE
+
+
+def _clock_issue_id(entry: PlumEcoventConfigEntry) -> str:
+    return f"clock_not_synced_{entry.entry_id}"
+
+
+@callback
+def async_clear_clock_issue(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -> None:
+    """Drop the clock issue once the clock is right, however it was set."""
+    if _clock_ok(entry.runtime_data.edit.data):
+        ir.async_delete_issue(hass, DOMAIN, _clock_issue_id(entry))
+
+
+@callback
+def _verify_clock(hass: HomeAssistant, entry: PlumEcoventConfigEntry, edit: EditParams) -> None:
+    if _clock_ok(edit):
+        return
+    offset = clock_offset(edit)
+    _LOGGER.warning("Clock sync had no effect: the controller clock is %s min off", offset)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        _clock_issue_id(entry),
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="clock_not_synced",
+        translation_placeholders={"offset": "?" if offset is None else str(offset)},
+    )
 
 
 @callback
@@ -174,8 +217,13 @@ def apply_locally(data: PlumEcoventData, name: str, value: int) -> None:
 @callback
 def schedule_verify(hass: HomeAssistant, entry: PlumEcoventConfigEntry, name: str, value: int) -> None:
     """Read back once, VERIFY_DELAY after the last write of a burst."""
+    entry.runtime_data.pending[name] = value
+    _restart_verify(hass, entry)
+
+
+@callback
+def _restart_verify(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -> None:
     data = entry.runtime_data
-    data.pending[name] = value
     if data.cancel_verify:
         data.cancel_verify()
 
@@ -189,14 +237,19 @@ def schedule_verify(hass: HomeAssistant, entry: PlumEcoventConfigEntry, name: st
 async def async_verify_writes(hass: HomeAssistant, entry: PlumEcoventConfigEntry) -> None:
     data = entry.runtime_data
     pending, data.pending = data.pending, {}
-    if not pending:
+    verify_clock, data.verify_clock = data.verify_clock, False
+    if not pending and not verify_clock:
         return
     try:
         edit = await data.client.fetch_edit_params()
     except EcoNetError as err:
-        _LOGGER.warning("Could not read back %s: %s", ", ".join(pending), err)
+        _LOGGER.warning("Could not read back %s: %s", ", ".join(pending) or "the clock", err)
         return
     data.edit.async_set_updated_data(edit)
+    if verify_clock:
+        _verify_clock(hass, entry, edit)
+    if not pending:
+        return
     failed = [
         f"{name}={value} (now {edit.value(name)})"
         for name, value in pending.items()

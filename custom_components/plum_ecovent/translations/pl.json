@@ -219,6 +219,9 @@
       "extract_fan_counter": {
         "name": "Licznik pracy wentylatora wyciągu"
       },
+      "clock_offset": {
+        "name": "Odchyłka zegara"
+      },
       "raw_state": {
         "name": "Surowe {name}"
       }
@@ -366,6 +369,10 @@
     }
   },
   "issues": {
+    "clock_not_synced": {
+      "title": "Synchronizacja zegara nie zadziałała",
+      "description": "Po synchronizacji zegar sterownika nadal różni się o {offset} min. Ustaw czas na panelu sterownika. Komunikat zniknie, gdy zegar będzie poprawny."
+    },
     "write_not_applied": {
       "title": "Sterownik nie przyjął zapisu",
       "description": "Sterownik nie zachował tych wartości po zapisie: {params}. Sprawdź panel sterownika i log."

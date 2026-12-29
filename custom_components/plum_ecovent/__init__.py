@@ -25,7 +25,7 @@ from .const import (
     DEFAULT_REG_TIMEOUT,
     DOMAIN,
 )
-from .coordinator import PlumEcoventConfigEntry, async_sync_clock, build_runtime
+from .coordinator import PlumEcoventConfigEntry, async_clear_clock_issue, async_sync_clock, build_runtime
 from .services import async_register_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,6 +88,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlumEcoventConfigEntry) 
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
+    entry.async_on_unload(data.edit.async_add_listener(lambda: async_clear_clock_issue(hass, entry)))
 
     if entry.options.get(CONF_CLOCK_SYNC) and data.writes_enabled:
 

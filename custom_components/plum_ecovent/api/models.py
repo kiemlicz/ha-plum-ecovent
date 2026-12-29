@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
 from .const import (
     CHOICE_IDS,
     CHOICE_ORDER,
+    CLOCK_PARAMS,
     DECODE,
     DEFAULT_CHOICES,
     INFO_BYPASS_STATUS,
@@ -92,6 +94,7 @@ class EditParams:
     settings: dict[str, Setting]
     info: dict[int, InfoParam]
     choices: dict[str, dict[StrEnum, tuple[int, int]]]
+    fetched_at: datetime | None = None
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> EditParams:
@@ -125,6 +128,15 @@ class EditParams:
     def value(self, name: str) -> int | float | None:
         setting = self.settings.get(name)
         return setting.value if setting else None
+
+    def clock(self) -> datetime | None:
+        """Controller clock (naive local time, minutes) when the settings were read."""
+        parts = [self.value(name) for name in CLOCK_PARAMS]
+        try:
+            year, month, day, hour, minute = (int(part) for part in parts if part is not None)
+            return datetime(year, month, day, hour, minute)
+        except ValueError:
+            return None
 
     def info_value(self, info_id: int) -> float | int | None:
         item = self.info.get(info_id)
