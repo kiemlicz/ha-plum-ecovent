@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.3 (2026-12-29)
 
 - Fix: *CO2 sensor problem* no longer reports a stuck reading while the unit is off or paused.
 
