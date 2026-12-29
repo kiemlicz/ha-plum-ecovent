@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.4 (2026-12-29)
 
 - *Pause* can no longer be selected as the main mode: the controller leaves it by itself within seconds, which raised a false "write not applied" issue.
   It is still displayed when the controller reports it. Use *Out* for a timed stop.
